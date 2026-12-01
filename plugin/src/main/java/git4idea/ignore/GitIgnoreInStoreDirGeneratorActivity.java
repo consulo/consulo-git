@@ -16,8 +16,6 @@ public class GitIgnoreInStoreDirGeneratorActivity implements BackgroundStartupAc
             return;
         }
 
-        ProjectLevelVcsManager.getInstance(project).runAfterInitialization(
-            () -> project.getApplication().executeOnPooledThread(() -> GitIgnoreInStoreDirGenerator.getInstance(project).run())
-        );
+        ProjectLevelVcsManager.getInstance(project).runAfterInitialization(() -> GitIgnoreInStoreDirGenerator.getInstance(project).run());
     }
 }

@@ -4,7 +4,10 @@ package git4idea.ignore;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
-import consulo.application.WriteAction;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
+import consulo.application.concurrent.coroutine.ReadLock;
+import consulo.application.concurrent.coroutine.WriteLock;
 import consulo.disposer.Disposable;
 import consulo.git.localize.GitLocalize;
 import consulo.localize.LocalizeValue;
@@ -12,11 +15,15 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.project.ProjectCoreUtil;
 import consulo.project.ui.notification.NotificationService;
+import consulo.util.concurrent.coroutine.Continuation;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.util.concurrent.coroutine.CoroutineScope;
+import consulo.util.concurrent.coroutine.step.CodeExecution;
+import consulo.util.concurrent.coroutine.step.CompletableFutureStep;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.Pair;
 import consulo.versionControlSystem.AbstractVcs;
 import consulo.versionControlSystem.VcsException;
-import consulo.versionControlSystem.VcsKey;
 import consulo.versionControlSystem.VcsNotifier;
 import consulo.versionControlSystem.VcsSharedChecker;
 import consulo.versionControlSystem.change.IgnoreSettingsType;
@@ -39,11 +46,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Supplier;
 
 import static git4idea.repo.GitRepositoryFiles.GITIGNORE;
 
@@ -73,12 +83,18 @@ public class GitIgnoreInStoreDirGenerator implements Disposable {
     public void dispose() {
     }
 
-    public void run() {
-        Supplier<Boolean> registerListener = this::registerVfsListenerIfNeeded;
-        boolean listenerRegistered = myProject.getApplication().runReadAction(registerListener);
-        if (!listenerRegistered) {
-            generateGitignoreInStoreDirIfNeeded();
-        }
+    public CompletableFuture<?> run() {
+        return Coroutine
+            .first(ReadLock.<@Nullable Object, Boolean>apply(ignored -> registerVfsListenerIfNeeded()))
+            .then(CompletableFutureStep.<Boolean, @Nullable Object>await((listenerRegistered, continuation) -> {
+                if (listenerRegistered) {
+                    continuation.finishEarly(null);
+                    return CompletableFuture.completedFuture(null);
+                }
+                return generateGitignoreInStoreDirIfNeeded().thenApply(it -> null);
+            }))
+            .runAsync(CoroutineScope.of(myProject.coroutineContext()), null)
+            .toFuture();
     }
 
     private boolean registerVfsListenerIfNeeded() {
@@ -112,7 +128,7 @@ public class GitIgnoreInStoreDirGenerator implements Disposable {
             }
 
             if (affectedFilesInStoreDir(events)) {
-                myProject.getApplication().executeOnPooledThread(GitIgnoreInStoreDirGenerator.this::generateGitignoreInStoreDirIfNeeded);
+                generateGitignoreInStoreDirIfNeeded();
             }
         }
 
@@ -132,42 +148,74 @@ public class GitIgnoreInStoreDirGenerator implements Disposable {
         }
     }
 
+    /**
+     * For callers which need {@code .gitignore} in store dir before continuing (e.g. git init before adding files).
+     * Must not be called on UI thread or under read lock.
+     */
     public void generateGitignoreInStoreDirIfNeededSync() {
-        generateGitignoreInStoreDirIfNeeded();
+        generateGitignoreInStoreDirIfNeeded().join();
     }
 
-    public void generateGitignoreInStoreDirIfNeeded() {
+    public CompletableFuture<?> generateGitignoreInStoreDirIfNeeded() {
+        return Coroutine
+            .first(CodeExecution.<@Nullable Object, @Nullable StoreDir>apply((ignored, continuation) -> findStoreDirToGenerate(continuation)))
+            .then(WriteLock.<StoreDir, StoreDir>apply(this::createGitIgnoreFile))
+            .then(ReadLock.<StoreDir, StoreDir>apply(this::collectStoreDirIgnores))
+            .then(CodeExecution.<StoreDir, @Nullable Object>apply(storeDir -> {
+                // IgnoreFileUtil runs its own undo-transparent write command
+                IgnoreFileUtil.addNewElementsToIgnoreFile(myProject, storeDir.gitIgnoreFile(), storeDir.groupedEntries(), GitVcs.getKey());
+                markGenerated(storeDir.configDirVFile());
+                return null;
+            }))
+            .runAsync(CoroutineScope.of(myProject.coroutineContext()), null)
+            .toFuture()
+            .whenComplete((result, error) -> {
+                if (error != null) {
+                    LOG.warn(error);
+                    Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+                    NotificationService.getInstance()
+                        .newError(VcsNotifier.IMPORTANT_ERROR_NOTIFICATION)
+                        .title(GitLocalize.notificationIgnoreFileGenerationErrorTextFilesProgressTitle())
+                        .content(LocalizeValue.of(cause.getMessage() != null ? cause.getMessage() : ""))
+                        .notify(myProject);
+                }
+            });
+    }
+
+    private @Nullable StoreDir findStoreDirToGenerate(Continuation<?> continuation) {
         if (!myNeedGenerate.compareAndSet(true, false)) {
-            return;
+            continuation.finishEarly(null);
+            return null;
         }
 
         Path projectConfigDirPath = getDirectoryStorePath(myProject);
         if (projectConfigDirPath == null) {
             LOG.warn("Project config dir path not found. Project is default or not directory based.");
-            return;
+            continuation.finishEarly(null);
+            return null;
         }
 
         VirtualFile projectConfigDirVFile = ProjectCoreUtil.getDirectoryStoreFile(myProject);
         if (projectConfigDirVFile == null) {
             LOG.warn("Project config dir not found in VFS by path " + projectConfigDirPath);
-            return;
+            continuation.finishEarly(null);
+            return null;
         }
 
         if (skipGeneration(projectConfigDirVFile, projectConfigDirPath)) {
-            return;
+            continuation.finishEarly(null);
+            return null;
         }
 
-        try {
-            doGenerate(projectConfigDirPath, projectConfigDirVFile);
+        IgnoredFileContentProvider gitIgnoreContentProvider = VcsImplUtil.findIgnoredFileContentProvider(myProject, GitVcs.getKey());
+        if (gitIgnoreContentProvider == null) {
+            continuation.finishEarly(null);
+            return null;
         }
-        catch (IOException e) {
-            LOG.warn(e);
-            NotificationService.getInstance()
-                .newError(VcsNotifier.IMPORTANT_ERROR_NOTIFICATION)
-                .title(GitLocalize.notificationIgnoreFileGenerationErrorTextFilesProgressTitle())
-                .content(LocalizeValue.of(e.getMessage() != null ? e.getMessage() : ""))
-                .notify(myProject);
-        }
+
+        LOG.debug("Generate " + GITIGNORE + " in " + projectConfigDirPath + " for " + GitVcs.getKey().getName());
+
+        return new StoreDir(projectConfigDirPath, projectConfigDirVFile, gitIgnoreContentProvider, null, List.of());
     }
 
     private boolean skipGeneration(VirtualFile projectConfigDirVFile, Path projectConfigDirPath) {
@@ -186,29 +234,21 @@ public class GitIgnoreInStoreDirGenerator implements Disposable {
         return false;
     }
 
-    private void doGenerate(Path projectConfigDirPath, VirtualFile projectConfigDirVFile) throws IOException {
-        VcsKey gitVcsKey = GitVcs.getKey();
-        IgnoredFileContentProvider gitIgnoreContentProvider = VcsImplUtil.findIgnoredFileContentProvider(myProject, gitVcsKey);
-        if (gitIgnoreContentProvider == null) {
-            return;
+    @RequiredWriteAction
+    private StoreDir createGitIgnoreFile(StoreDir storeDir) {
+        VirtualFile gitIgnoreFile;
+        try {
+            gitIgnoreFile = storeDir.configDirVFile().createChildData(storeDir.configDirVFile(), GITIGNORE);
         }
-
-        LOG.debug("Generate " + GITIGNORE + " in " + projectConfigDirPath + " for " + gitVcsKey.getName());
-
-        VirtualFile gitIgnoreFile = WriteAction.computeAndWait(() -> {
-            try {
-                return projectConfigDirVFile.createChildData(projectConfigDirVFile, GITIGNORE);
-            }
-            catch (IOException e) {
-                LOG.warn(e);
-                return null;
-            }
-        });
-        if (gitIgnoreFile == null) {
-            throw new IOException("Cannot create " + GITIGNORE + " in " + projectConfigDirPath);
+        catch (IOException e) {
+            throw new UncheckedIOException("Cannot create " + GITIGNORE + " in " + storeDir.configDirPath(), e);
         }
+        return storeDir.withGitIgnoreFile(gitIgnoreFile);
+    }
 
-        String configDirPath = FileUtil.toSystemIndependentName(projectConfigDirPath.toString());
+    @RequiredReadAction
+    private StoreDir collectStoreDirIgnores(StoreDir storeDir, Continuation<?> continuation) {
+        String configDirPath = FileUtil.toSystemIndependentName(storeDir.configDirPath().toString());
         List<Pair<String, List<IgnoredFileDescriptor>>> groupedEntries = new ArrayList<>();
         for (IgnoredFileProvider ignoredFileProvider : myProject.getExtensionPoint(IgnoredFileProvider.class).getExtensionList()) {
             List<IgnoredFileDescriptor> ignoresInStoreDir = new ArrayList<>();
@@ -220,16 +260,34 @@ public class GitIgnoreInStoreDirGenerator implements Disposable {
             if (ignoresInStoreDir.isEmpty()) {
                 continue;
             }
-            String ignoredGroupDescription = gitIgnoreContentProvider.buildIgnoreGroupDescription(ignoredFileProvider);
+            String ignoredGroupDescription = storeDir.contentProvider().buildIgnoreGroupDescription(ignoredFileProvider);
             groupedEntries.add(Pair.create(ignoredGroupDescription, ignoresInStoreDir));
         }
 
-        if (groupedEntries.isEmpty() || groupedEntries.stream().allMatch(it -> it.getSecond().isEmpty())) {
-            return;
+        if (groupedEntries.isEmpty()) {
+            continuation.finishEarly(null);
+        }
+        return storeDir.withGroupedEntries(groupedEntries);
+    }
+
+    private record StoreDir(
+        Path configDirPath,
+        VirtualFile configDirVFile,
+        IgnoredFileContentProvider contentProvider,
+        @Nullable VirtualFile nullableGitIgnoreFile,
+        List<Pair<String, List<IgnoredFileDescriptor>>> groupedEntries
+    ) {
+        StoreDir withGitIgnoreFile(VirtualFile file) {
+            return new StoreDir(configDirPath, configDirVFile, contentProvider, file, groupedEntries);
         }
 
-        IgnoreFileUtil.addNewElementsToIgnoreFile(myProject, gitIgnoreFile, groupedEntries, gitVcsKey);
-        markGenerated(projectConfigDirVFile);
+        StoreDir withGroupedEntries(List<Pair<String, List<IgnoredFileDescriptor>>> entries) {
+            return new StoreDir(configDirPath, configDirVFile, contentProvider, nullableGitIgnoreFile, entries);
+        }
+
+        VirtualFile gitIgnoreFile() {
+            return Objects.requireNonNull(nullableGitIgnoreFile);
+        }
     }
 
     private boolean isProjectSharedInVcs(Path projectConfigDirPath) {
