@@ -21,14 +21,12 @@ import consulo.annotation.component.ServiceImpl;
 import consulo.application.Application;
 import consulo.document.FileDocumentManager;
 import consulo.git.localize.GitLocalize;
-import consulo.application.Application;
 import consulo.language.editor.ui.EditorBox;
 import consulo.language.editor.ui.EditorBoxBuilderFactory;
-import consulo.language.editor.ui.textCompletion.ValuesCompletionProvider;
 import consulo.language.editor.ui.textCompletion.DefaultTextCompletionValueDescriptor;
 import consulo.language.editor.ui.textCompletion.TextCompletionProvider;
+import consulo.language.editor.ui.textCompletion.ValuesCompletionProvider;
 import consulo.localize.LocalizeValue;
-import consulo.platform.Platform;
 import consulo.platform.base.localize.CommonLocalize;
 import consulo.project.Project;
 import consulo.ui.CheckBox;
@@ -38,9 +36,7 @@ import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.layout.DockLayout;
 import consulo.ui.layout.VerticalLayout;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.PairConsumer;
 import consulo.util.lang.function.ThrowableConsumer;
 import consulo.versionControlSystem.FilePath;
 import consulo.versionControlSystem.VcsException;
@@ -80,17 +76,18 @@ import jakarta.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
-import java.util.List;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 import static consulo.util.collection.ContainerUtil.*;
-import static consulo.util.lang.ObjectUtil.assertNotNull;
 import static consulo.versionControlSystem.change.ChangesUtil.getAfterPath;
 import static consulo.versionControlSystem.change.ChangesUtil.getBeforePath;
 import static consulo.versionControlSystem.distributed.DvcsUtil.getShortRepositoryName;
@@ -139,18 +136,17 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
         return true;
     }
 
-    @Nullable
     @Override
-    public RefreshableOnComponent createAdditionalOptionsPanel(
+    @RequiredUIAccess
+    public @Nullable RefreshableOnComponent createAdditionalOptionsPanel(
         CheckinProjectPanel panel,
-        PairConsumer<Object, Object> additionalDataConsumer
+        BiConsumer<Object, Object> additionalDataConsumer
     ) {
         return new GitCheckinOptions(myProject, panel);
     }
 
-    @Nullable
     @Override
-    public String getDefaultMessageFor(FilePath[] filesToCheckin) {
+    public @Nullable String getDefaultMessageFor(FilePath[] filesToCheckin) {
         Set<String> messages = new LinkedHashSet<>();
         GitRepositoryManager manager = getRepositoryManager(myProject);
         for (VirtualFile root : GitUtil.gitRoots(asList(filesToCheckin))) {
@@ -190,7 +186,6 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
         return null;
     }
 
-    @Nonnull
     private @Nullable Set<VirtualFile> findFreshUnhostedRoots(Collection<VirtualFile> roots) {
         Set<VirtualFile> freshRoots = new HashSet<>();
         for (VirtualFile root : roots) {
@@ -297,7 +292,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
             Collection<GitRepository> repositories = GitUtil.getRepositoriesFromRoots(manager, sortedChanges.keySet());
             List<GitRepository> preselectedRepositories = new ArrayList<>(repositories);
             Application application = myProject.getApplication();
-            application.invokeLater(
+            myProject.getUIAccess().giveLater(
                 () -> {
                     DistributedVersionControlHelper helper = application.getInstance(DistributedVersionControlHelper.class);
 
@@ -386,11 +381,8 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
         return exceptions;
     }
 
-    private static void reset(
-        @Nonnull Project project,
-        @Nonnull VirtualFile root,
-        @Nonnull Collection<Change> changes
-    ) throws VcsException {
+    private static void reset(@Nonnull Project project, @Nonnull VirtualFile root, @Nonnull Collection<Change> changes)
+        throws VcsException {
         Set<FilePath> paths = new HashSet<>();
         paths.addAll(mapNotNull(changes, ChangesUtil::getAfterPath));
         paths.addAll(mapNotNull(changes, ChangesUtil::getBeforePath));
@@ -412,7 +404,6 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
         }
         return new VcsException(msg.trim(), original.getCause());
     }
-
 
     /**
      * Preform a merge commit
@@ -746,7 +737,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
 
         @RequiredUIAccess
         GitCheckinOptions(@Nonnull Project project, @Nonnull CheckinProjectPanel panel) {
-            myVcs = assertNotNull(GitVcs.getInstance(project));
+            myVcs = Objects.requireNonNull(GitVcs.getInstance(project));
 
             myAuthorField = createTextField(project, getAuthors(project));
             myAuthorField.setToolTipText(GitLocalize.commitAuthorTooltip());
@@ -793,6 +784,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
         }
 
         private class MyAmendComponent extends AmendComponent {
+            @RequiredUIAccess
             public MyAmendComponent(@Nonnull Project project, @Nonnull GitRepositoryManager manager, @Nonnull CheckinProjectPanel panel) {
                 super(project, manager, panel);
             }
