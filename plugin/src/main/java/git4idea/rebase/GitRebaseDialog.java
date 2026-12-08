@@ -368,7 +368,7 @@ public class GitRebaseDialog extends DialogWrapper {
             myRemoteBranches.clear();
             myTags.clear();
             VirtualFile root = gitRoot();
-            GitRepository repository = GitUtil.getRepositoryManager(myProject).getRepositoryForRoot(root);
+            GitRepository repository = GitUtil.getRepositoryManager(myProject).getRepositoryForRootQuick(root);
             if (repository != null) {
                 myLocalBranches.addAll(repository.getBranches().getLocalBranches());
                 myRemoteBranches.addAll(repository.getBranches().getRemoteBranches());
