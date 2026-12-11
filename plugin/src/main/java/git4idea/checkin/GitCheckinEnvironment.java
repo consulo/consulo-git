@@ -47,6 +47,7 @@ import consulo.versionControlSystem.checkin.CheckinProjectPanel;
 import consulo.versionControlSystem.distributed.DistributedVersionControlHelper;
 import consulo.versionControlSystem.distributed.DvcsUtil;
 import consulo.versionControlSystem.distributed.ui.AmendComponent;
+import consulo.versionControlSystem.log.ChangeListData;
 import consulo.versionControlSystem.log.VcsFullCommitDetails;
 import consulo.versionControlSystem.log.VcsUser;
 import consulo.versionControlSystem.log.VcsUserRegistry;
@@ -858,6 +859,10 @@ public class GitCheckinEnvironment implements CheckinEnvironment {
                 String author = VcsUserUtil.toExactString(commit.getAuthor());
                 myAuthorField.setValue(author);
                 myAuthorDate = new Date(commit.getAuthorTime());
+            }
+            else if (ChangeListData.getChangeListData(list) instanceof ChangeListData data) {
+                myAuthorField.setValue(data.author() != null ? VcsUserUtil.toExactString(data.author()) : "");
+                myAuthorDate = data.date();
             }
             else {
                 myAuthorField.setValue("");

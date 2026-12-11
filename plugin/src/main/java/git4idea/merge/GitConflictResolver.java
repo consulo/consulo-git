@@ -16,6 +16,8 @@
 package git4idea.merge;
 
 import consulo.application.Application;
+import consulo.application.progress.ProgressBuilderFactory;
+import consulo.git.localize.GitLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -24,6 +26,8 @@ import consulo.project.ui.notification.NotificationService;
 import consulo.project.ui.notification.event.NotificationListener;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.event.HyperlinkEvent;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.util.concurrent.coroutine.step.CodeExecution;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.StringUtil;
 import consulo.versionControlSystem.AbstractVcsHelper;
@@ -180,6 +184,14 @@ public class GitConflictResolver {
     @RequiredUIAccess
     public final boolean mergeNoProceed() {
         return merge(true);
+    }
+
+    public final void mergeNoProceedInBackground() {
+        myProject.getApplication().getInstance(ProgressBuilderFactory.class)
+            .newProgressBuilder(myProject, GitLocalize.applyChangesResolvingConflictsProgressTitle())
+            .execute(myProject.getUIAccess(), () -> Coroutine.first(CodeExecution.run(c -> {
+                mergeNoProceed();
+            })));
     }
 
     /**

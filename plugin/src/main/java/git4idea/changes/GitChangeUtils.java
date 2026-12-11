@@ -483,6 +483,28 @@ public class GitChangeUtils {
         return getDiff(repository.getProject(), repository.getRoot(), oldRevision, newRevision, null, true, true);
     }
 
+    public static Collection<Change> getLocalChangesDiff(
+        Project project,
+        VirtualFile root,
+        @Nullable Collection<FilePath> dirtyPaths
+    ) throws VcsException {
+        GitRevisionNumber head = resolveReference(project, root, GitUtil.HEAD);
+        return getLocalChanges(project, root, dirtyPaths, getChangesParser(project, null, head), "-M", GitUtil.HEAD);
+    }
+
+    private static FileStatusLineParser<Change> getChangesParser(
+        Project project,
+        @Nullable GitRevisionNumber thisRevision,
+        @Nullable GitRevisionNumber parentRevision
+    ) {
+        return (status, beforePath, afterPath) -> {
+            assert beforePath != null || afterPath != null;
+            ContentRevision before = beforePath != null ? GitContentRevision.createRevision(beforePath, parentRevision, project) : null;
+            ContentRevision after = afterPath != null ? GitContentRevision.createRevision(afterPath, thisRevision, project) : null;
+            return new Change(before, after, status);
+        };
+    }
+
     @Nonnull
     public static Collection<Change> getStagedChanges(@Nonnull Project project, @Nonnull VirtualFile root) throws VcsException {
         GitSimpleHandler diff = new GitSimpleHandler(project, root, GitCommand.DIFF);

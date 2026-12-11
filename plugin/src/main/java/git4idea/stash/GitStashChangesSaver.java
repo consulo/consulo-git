@@ -36,6 +36,7 @@ import git4idea.commands.Git;
 import git4idea.commands.GitCommandResult;
 import git4idea.commands.GitHandlerUtil;
 import git4idea.commands.GitSimpleEventDetector;
+import git4idea.config.GitSaveChangesPolicy;
 import git4idea.merge.GitConflictResolver;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
@@ -64,7 +65,7 @@ public class GitStashChangesSaver extends GitChangesSaver {
         @Nonnull ProgressIndicator progressIndicator,
         @Nonnull String stashMessage
     ) {
-        super(project, git, progressIndicator, stashMessage);
+        super(project, git, progressIndicator, GitSaveChangesPolicy.STASH, stashMessage);
         myRepositoryManager = GitUtil.getRepositoryManager(project);
     }
 

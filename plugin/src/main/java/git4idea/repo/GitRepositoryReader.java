@@ -29,6 +29,8 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.jetbrains.annotations.NonNls;
 
+import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -151,7 +153,62 @@ public class GitRepositoryReader {
         if (!headInfo.isBranch) {
             return Repository.State.DETACHED;
         }
+        if (isCherryPickInProgress()) {
+            return Repository.State.GRAFTING;
+        }
+        if (isRevertInProgress()) {
+            return Repository.State.REVERTING;
+        }
+
+        Repository.State sequencerTodoBasedState = getSequencerTodoBasedState(myGitFiles);
+        if (sequencerTodoBasedState != null) {
+            return sequencerTodoBasedState;
+        }
+
         return Repository.State.NORMAL;
+    }
+
+    private boolean isCherryPickInProgress() {
+        return Files.exists(myGitFiles.getCherryPickHead());
+    }
+
+    private boolean isRevertInProgress() {
+        return Files.exists(myGitFiles.getRevertHead());
+    }
+
+    private static final String REVERT_COMMAND = "revert";
+    private static final String CHERRY_PICK_COMMAND = "pick";
+
+    /**
+     * The repository can still have cherry-pick/revert in progress with the corresponding HEAD file missing
+     * (see {@link GitRepositoryFiles#getCherryPickHead()} and {@link GitRepositoryFiles#getRevertHead()}).
+     * <p>
+     * It can happen when a conflict occurred while cherry-picking multiple commits and calling "git commit" after the conflict resolution.
+     */
+    @Nullable
+    static Repository.State getSequencerTodoBasedState(@Nonnull GitRepositoryFiles gitFiles) {
+        Path sequencerTodoFile = gitFiles.getSequencerTodoFile();
+        if (!Files.exists(sequencerTodoFile)) {
+            return null;
+        }
+
+        int charsToRead = Math.max(REVERT_COMMAND.length(), CHERRY_PICK_COMMAND.length());
+        try (Reader reader = Files.newBufferedReader(sequencerTodoFile, StandardCharsets.UTF_8)) {
+            char[] buffer = new char[charsToRead];
+            int read = reader.read(buffer);
+            String firstChars = read > 0 ? new String(buffer, 0, read) : "";
+            if (firstChars.startsWith(CHERRY_PICK_COMMAND)) {
+                return Repository.State.GRAFTING;
+            }
+            if (firstChars.startsWith(REVERT_COMMAND)) {
+                return Repository.State.REVERTING;
+            }
+            return null;
+        }
+        catch (IOException e) {
+            LOG.warn("Couldn't read " + sequencerTodoFile, e);
+            return null;
+        }
     }
 
     @Nullable

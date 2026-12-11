@@ -56,6 +56,7 @@ module com.intellij.git {
     exports git4idea;
     exports git4idea.actions;
     exports git4idea.annotate;
+    exports git4idea.applyChanges;
     exports git4idea.attributes;
     exports git4idea.branch;
     exports git4idea.changes;
@@ -83,6 +84,7 @@ module com.intellij.git {
     exports git4idea.remote.hosting.ui;
     exports git4idea.repo;
     exports git4idea.reset;
+    exports git4idea.revert;
     exports git4idea.rollback;
     exports git4idea.roots;
     exports git4idea.settings;

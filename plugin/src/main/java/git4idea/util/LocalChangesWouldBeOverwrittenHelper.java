@@ -101,14 +101,26 @@ public class LocalChangesWouldBeOverwrittenHelper {
         @Nonnull List<Change> changes,
         @Nonnull Collection<String> absolutePaths
     ) {
+        showErrorDialog(project, operationName, getErrorDialogDescription(), changes, absolutePaths);
+    }
+
+    @RequiredUIAccess
+    public static void showErrorDialog(
+        @Nonnull Project project,
+        @Nonnull String operationName,
+        @Nonnull LocalizeValue description,
+        @Nonnull List<Change> changes,
+        @Nonnull Collection<String> absolutePaths
+    ) {
         LocalizeValue title = LocalizeValue.localizeTODO("Local Changes Prevent from " + StringUtil.capitalize(operationName));
-        LocalizeValue description = getErrorDialogDescription();
         if (changes.isEmpty()) {
             GitUtil.showPathsInDialog(project, absolutePaths, title, description);
         }
         else {
             DialogBuilder builder = new DialogBuilder(project);
-            builder.setNorthPanel(new MultiLineLabel(description.get()));
+            if (description.isNotEmpty()) {
+                builder.setNorthPanel(new MultiLineLabel(description.get()));
+            }
             VcsChangesBrowser browser = project.getApplication().getInstance(VcsChangesDialogFactory.class)
                 .changesBrowser(project)
                 .withRollback()

@@ -1725,3 +1725,79 @@ push.force.type.force.with.lease.if.includes.description:
     text: 'Runs git push --force-with-lease --force-if-includes. Also rejected if fetched remote commits were not integrated into your branch.'
 push.force.type.force.with.lease.hash.description:
     text: 'Runs git push --force-with-lease=<branch>:<commit>. Asks for the commit the remote branch must point to.'
+abort:
+    text: Abort
+abort.operation.progress.title:
+    text: Aborting {0} Process
+abort.operation.dialog.title:
+    text: Abort {0}
+abort.operation.dialog.msg:
+    text: Abort {0}{1}?
+abort.operation.failed:
+    text: '{0} abort failed'
+abort.operation.succeeded:
+    text: '{0} abort succeeded'
+abort.operation.merge.name:
+    text: merge
+abort.operation.cherry.pick.name:
+    text: cherry-pick
+abort.operation.revert.name:
+    text: revert
+abort.operation.indicator.text:
+    text: git {0} --abort{1}
+activity.name.abort.command:
+    text: Git abort {0}
+activity.name.revert:
+    text: Git revert
+apply.changes.operation.successful:
+    text: '{0} successful'
+apply.changes.nothing.to.do:
+    text: Nothing to {0}
+apply.changes.unresolved.conflicts.text:
+    text: There are unresolved conflicts in the working tree.
+apply.changes.unresolved.conflicts.notification.resolve.action.text:
+    text: Resolve…
+apply.changes.unresolved.conflicts.notification.abort.action.text:
+    text: Abort {0}
+apply.changes.applied.for.commits:
+    text: '{0} {1,number} {1,choice,1#commit|2#commits} from {2}'
+apply.changes.operation.canceled:
+    text: '{0} canceled'
+apply.changes.operation.failed:
+    text: '{0} failed'
+apply.changes.operation.performed.with.conflicts:
+    text: '{0} was performed with conflicts'
+apply.changes.operation.successful.for.commits:
+    text: 'However, {0} succeeded for the following {1,choice,1#commit|2#commits}:'
+apply.changes.restore.notification.description:
+    text: Local changes were saved before {0}
+apply.changes.restore.notification.title:
+    text: Restore local changes
+apply.changes.save.and.retry.operation:
+    text: '{0} Changes and Retry'
+apply.changes.skipped:
+    text: '{0} {1,choice,1#was|2#were} skipped, because all changes have already been {2}.'
+apply.changes.everything.applied:
+    text: All changes from {0} have already been {1}
+apply.conflict.dialog.description.label.text:
+    text: Conflicts during {0} of commit {1} made by {2}{3}
+operation.action.message:
+    text: Multiple Git roots have unfinished {0} process, please select root to perform action on.
+rebase.notification.action.view.shelf.text:
+    text: View Shelf…
+rebase.notification.action.view.stash.text:
+    text: View Stash…
+save.notification.failed.shelf.text:
+    text: 'Could not shelve local uncommitted changes:'
+save.notification.failed.stash.text:
+    text: 'Could not stash local uncommitted changes:'
+stashing.progress.title:
+    text: Stashing changes…
+revert.operation.name:
+    text: revert
+revert.operation.applied:
+    text: reverted
+cherry.pick.name:
+    text: cherry-pick
+warning.your.local.changes.would.be.overwritten.by:
+    text: "Your local changes will be overwritten by {0}.\nCommit, {1}, or revert them to proceed."

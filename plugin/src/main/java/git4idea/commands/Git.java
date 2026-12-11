@@ -305,6 +305,14 @@ public interface Git {
     @Nonnull
     GitCommandResult rebaseSkip(@Nonnull GitRepository repository, @Nonnull GitLineHandlerListener... listeners);
 
+    @Nonnull
+    GitCommandResult revert(
+        @Nonnull GitRepository repository,
+        @Nonnull String commit,
+        boolean autoCommit,
+        @Nonnull GitLineHandlerListener... listeners
+    );
+
     @Nullable
     Hash resolveReference(@Nonnull GitRepository repository, @Nonnull String reference);
 

@@ -15,6 +15,7 @@
  */
 package git4idea;
 
+import consulo.application.SaveAndSyncHandler;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.Task;
 import consulo.git.localize.GitLocalize;
@@ -37,7 +38,10 @@ import consulo.versionControlSystem.change.ContentRevision;
 import consulo.versionControlSystem.distributed.DvcsUtil;
 import consulo.versionControlSystem.distributed.repository.Repository;
 import consulo.versionControlSystem.distributed.repository.VcsRepositoryManager;
+import consulo.versionControlSystem.log.Hash;
+import consulo.versionControlSystem.log.base.HashImpl;
 import consulo.versionControlSystem.root.VcsRoot;
+import consulo.versionControlSystem.update.RefreshVFsSynchronously;
 import consulo.versionControlSystem.util.VcsFileUtil;
 import consulo.versionControlSystem.util.VcsImplUtil;
 import consulo.versionControlSystem.util.VcsUtil;
@@ -46,6 +50,7 @@ import consulo.versionControlSystem.virtualFileSystem.AbstractVcsVirtualFile;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileManager;
 import consulo.virtualFileSystem.VirtualFileSystem;
+import consulo.virtualFileSystem.util.VirtualFileUtil;
 import git4idea.branch.GitBranchUtil;
 import git4idea.changes.GitChangeUtils;
 import git4idea.changes.GitCommittedChangeList;
@@ -1255,6 +1260,58 @@ public class GitUtil {
         allChanges.internAll(changeListManager.getAllChanges());
 
         return ContainerUtil.mapNotNull(originalChanges, allChanges::get);
+    }
+
+    public static void refreshVfs(@Nonnull VirtualFile root, @Nullable Collection<Change> changes) {
+        // the "git.refresh.vfs.total" registry key is not available
+        if (changes == null) {
+            refreshVfsInRoot(root);
+        }
+        else {
+            RefreshVFsSynchronously.updateChanges(changes);
+
+            // the file opened in the editor may accidentally capture an intermediate state for back-and-forth changes during rebase
+            // these may not be refreshed if 'before rebase' and 'after rebase' states match for the file
+            SaveAndSyncHandler.getInstance().refreshOpenFiles();
+        }
+    }
+
+    public static void refreshVfsInRoot(@Nonnull VirtualFile root) {
+        refreshVfsInRoots(Collections.singleton(root));
+    }
+
+    public static void refreshVfsInRoots(@Nonnull Collection<VirtualFile> roots) {
+        // the platform has no RefreshVFsSynchronously.trace/refreshVirtualFilesRecursive
+        LOG.debug("refresh roots {}", roots);
+        VirtualFileUtil.markDirtyAndRefresh(false, true, false, VirtualFileUtil.toVirtualFileArray(roots));
+    }
+
+    public static void updateAndRefreshChangedVfs(@Nonnull GitRepository repository, @Nullable Hash startHash) {
+        repository.update();
+        refreshChangedVfs(repository, startHash);
+    }
+
+    public static void refreshChangedVfs(@Nonnull GitRepository repository, @Nullable Hash startHash) {
+        Collection<Change> changes = null;
+        if (startHash != null) {
+            Hash currentHash = getHead(repository);
+            if (currentHash != null) {
+                LOG.debug(String.format("changes: %s -> %s", startHash.asString(), currentHash.asString()));
+                changes = GitChangeUtils.getDiff(repository, startHash.asString(), currentHash.asString(), false);
+            }
+        }
+        refreshVfs(repository.getRoot(), changes);
+    }
+
+    @Nullable
+    public static Hash getHead(@Nonnull GitRepository repository) {
+        GitCommandResult result = Git.getInstance().tip(repository, HEAD);
+        if (!result.success()) {
+            LOG.warn("Couldn't identify the HEAD for " + repository + ": " + result.getErrorOutputAsJoinedString());
+            return null;
+        }
+        String head = result.getOutputAsJoinedString();
+        return HashImpl.build(head);
     }
 
     public static boolean isHashString(@Nonnull String revision) {

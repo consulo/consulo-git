@@ -700,6 +700,21 @@ public class GitImpl implements Git {
   }
 
   @Nonnull
+  @Override
+  public GitCommandResult revert(@Nonnull GitRepository repository,
+                                 @Nonnull String commit,
+                                 boolean autoCommit,
+                                 @Nonnull GitLineHandlerListener... listeners) {
+    GitLineHandler handler = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.REVERT);
+    handler.addParameters(commit);
+    if (!autoCommit) {
+      handler.addParameters("--no-commit");
+    }
+    addListeners(handler, listeners);
+    return runCommand(handler);
+  }
+
+  @Nonnull
   private GitCommandResult rebaseResume(@Nonnull GitRepository repository,
                                         @Nonnull GitRebaseResumeMode rebaseMode,
                                         @Nonnull GitLineHandlerListener[] listeners) {

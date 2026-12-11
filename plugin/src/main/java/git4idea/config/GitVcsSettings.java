@@ -139,6 +139,11 @@ public class GitVcsSettings implements PersistentStateComponent<GitVcsSettings.S
         myState.UPDATE_CHANGES_POLICY = value;
     }
 
+    public GitSaveChangesPolicy getSaveChangesPolicy() {
+        // the save changes policy is stored as UPDATE_CHANGES_POLICY
+        return updateChangesPolicy() == UpdateChangesPolicy.SHELVE ? GitSaveChangesPolicy.SHELVE : GitSaveChangesPolicy.STASH;
+    }
+
     /**
      * Save an author of the commit and make it the first one. If amount of authors exceeds the limit, remove least recently selected author.
      *

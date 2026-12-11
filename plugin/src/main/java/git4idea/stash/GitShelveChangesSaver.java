@@ -30,6 +30,7 @@ import consulo.versionControlSystem.change.shelf.ShelvedChangeList;
 import consulo.versionControlSystem.change.shelf.ShelvedChangesViewManager;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.commands.Git;
+import git4idea.config.GitSaveChangesPolicy;
 import git4idea.rollback.GitRollbackEnvironment;
 import jakarta.annotation.Nonnull;
 
@@ -45,7 +46,7 @@ public class GitShelveChangesSaver extends GitChangesSaver {
     private Map<String, ShelvedChangeList> myShelvedLists;
 
     public GitShelveChangesSaver(@Nonnull Project project, @Nonnull Git git, @Nonnull ProgressIndicator indicator, String stashMessage) {
-        super(project, git, indicator, stashMessage);
+        super(project, git, indicator, GitSaveChangesPolicy.SHELVE, stashMessage);
         myShelveManager = ShelveChangesManager.getInstance(myProject);
         myShelveViewManager = ShelvedChangesViewManager.getInstance(myProject);
         myVcsManager = ProjectLevelVcsManager.getInstance(myProject);

@@ -95,7 +95,7 @@ public class GitRepositoryImpl extends RepositoryImpl implements GitRepository {
         if (listenToRepoChanges) {
             repository.getUntrackedFilesHolder().setupVfsListener(project);
             repository.setupUpdater();
-            notifyListenersAsync(repository);
+            notifyListenersAsync(repository, null, repository.getInfo());
             repository.myTagsHolder.scheduleReload();
         }
         return repository;
@@ -272,17 +272,30 @@ public class GitRepositoryImpl extends RepositoryImpl implements GitRepository {
         @Nonnull GitRepoInfo info
     ) {
         if (!repository.getProject().isDisposed() && !info.equals(previousInfo)) {
-            notifyListenersAsync(repository);
+            notifyListenersAsync(repository, previousInfo, info);
         }
     }
 
-    private static void notifyListenersAsync(@Nonnull GitRepository repository) {
+    private static void notifyListenersAsync(
+        @Nonnull GitRepository repository,
+        @Nullable GitRepoInfo previousInfo,
+        @Nonnull GitRepoInfo info
+    ) {
         repository.getProject().getApplication().executeOnPooledThread((Runnable) () -> {
             Project project = repository.getProject();
             if (!project.isDisposed()) {
                 project.getMessageBus().syncPublisher(GitRepositoryChangeListener.class).repositoryChanged(repository);
                 project.getApplication().getMessageBus().syncPublisher(GitRepositoryUpdateListener.class)
                     .repositoryUpdated(project, repository.getRoot());
+
+                if (previousInfo != null) {
+                    project.getMessageBus().syncPublisher(GitRepositoryStateChangeListener.class)
+                        .repositoryChanged(repository, previousInfo, info);
+                }
+                else {
+                    project.getMessageBus().syncPublisher(GitRepositoryStateChangeListener.class)
+                        .repositoryCreated(repository, info);
+                }
             }
         });
     }

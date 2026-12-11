@@ -16,6 +16,8 @@
 package git4idea.stash;
 
 import consulo.application.progress.ProgressIndicator;
+import consulo.application.util.HtmlBuilder;
+import consulo.git.localize.GitLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -27,8 +29,10 @@ import consulo.ui.event.HyperlinkEvent;
 import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.VcsNotifier;
 import consulo.versionControlSystem.change.ChangeListManager;
+import consulo.versionControlSystem.localize.VcsLocalize;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.commands.Git;
+import git4idea.config.GitSaveChangesPolicy;
 import git4idea.config.GitVcsSettings;
 import git4idea.merge.GitConflictResolver;
 
@@ -56,6 +60,7 @@ public abstract class GitChangesSaver {
     protected final ProgressIndicator myProgressIndicator;
     @Nonnull
     protected final String myStashMessage;
+    private final GitSaveChangesPolicy mySaveMethod;
 
     protected GitConflictResolver.Params myParams;
 
@@ -78,15 +83,35 @@ public abstract class GitChangesSaver {
         return new GitStashChangesSaver(project, git, progressIndicator, stashMessage);
     }
 
+    /**
+     * Returns an instance of the proper GitChangesSaver depending on the given save changes policy.
+     *
+     * @return {@link GitStashChangesSaver} or {@link GitShelveChangesSaver}.
+     */
+    public static GitChangesSaver getSaver(
+        Project project,
+        Git git,
+        ProgressIndicator progressIndicator,
+        String stashMessage,
+        GitSaveChangesPolicy saveMethod
+    ) {
+        if (saveMethod == GitSaveChangesPolicy.SHELVE) {
+            return new GitShelveChangesSaver(project, git, progressIndicator, stashMessage);
+        }
+        return new GitStashChangesSaver(project, git, progressIndicator, stashMessage);
+    }
+
     protected GitChangesSaver(
         @Nonnull Project project,
         @Nonnull Git git,
         @Nonnull ProgressIndicator indicator,
+        @Nonnull GitSaveChangesPolicy saveMethod,
         @Nonnull String stashMessage
     ) {
         myProject = project;
         myGit = git;
         myProgressIndicator = indicator;
+        mySaveMethod = saveMethod;
         myStashMessage = stashMessage;
         myChangeManager = ChangeListManager.getInstance(project);
     }
@@ -101,6 +126,36 @@ public abstract class GitChangesSaver {
             return;
         }
         save(rootsToSave);
+    }
+
+    @Nullable
+    public String saveLocalChangesOrError(@Nullable Collection<VirtualFile> rootsToSave) {
+        try {
+            saveLocalChanges(rootsToSave);
+            return null;
+        }
+        catch (VcsException e) {
+            LOG.warn(e);
+
+            LocalizeValue message = getSaveMethod().selectBundleMessage(
+                GitLocalize.saveNotificationFailedStashText(),
+                GitLocalize.saveNotificationFailedShelfText()
+            );
+            return new HtmlBuilder().append(message.get()).br().appendRaw(e.getMessage()).toString();
+        }
+    }
+
+    public boolean trySaveLocalChanges(@Nullable Collection<VirtualFile> rootsToSave) {
+        String errorMessage = saveLocalChangesOrError(rootsToSave);
+        if (errorMessage == null) {
+            return true;
+        }
+
+        NotificationService.getInstance().newError(VcsNotifier.IMPORTANT_ERROR_NOTIFICATION)
+            .title(VcsLocalize.notificationTitleCouldnTSaveUncommittedChanges())
+            .content(LocalizeValue.of(errorMessage))
+            .notify(myProject);
+        return false;
     }
 
     public void notifyLocalChangesAreNotRestored() {
@@ -140,6 +195,10 @@ public abstract class GitChangesSaver {
      * @return true if there were local changes to save.
      */
     public abstract boolean wereChangesSaved();
+
+    public GitSaveChangesPolicy getSaveMethod() {
+        return mySaveMethod;
+    }
 
     /**
      * @return name of the save capability provider - stash or shelf.

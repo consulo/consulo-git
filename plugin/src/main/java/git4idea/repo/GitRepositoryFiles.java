@@ -54,6 +54,8 @@ public class GitRepositoryFiles {
     private static final String ORIG_HEAD = "ORIG_HEAD";
     private static final String REBASE_APPLY = "rebase-apply";
     private static final String REBASE_MERGE = "rebase-merge";
+    private static final String REVERT_HEAD = "REVERT_HEAD";
+    private static final String SEQUENCER_TODO = "sequencer/todo";
     private static final String PACKED_REFS = "packed-refs";
     private static final String REFS = "refs";
     private static final String HEADS = "heads";
@@ -246,6 +248,16 @@ public class GitRepositoryFiles {
     @Nonnull
     public Path getCherryPickHead() {
         return myWorktreeNioDir.resolve(CHERRY_PICK_HEAD);
+    }
+
+    @Nonnull
+    public Path getRevertHead() {
+        return myWorktreeNioDir.resolve(REVERT_HEAD);
+    }
+
+    @Nonnull
+    public Path getSequencerTodoFile() {
+        return myWorktreeNioDir.resolve(SEQUENCER_TODO);
     }
 
     @Nonnull

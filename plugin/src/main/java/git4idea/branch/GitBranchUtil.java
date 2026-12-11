@@ -15,6 +15,7 @@
  */
 package git4idea.branch;
 
+import consulo.dataContext.DataContext;
 import consulo.fileEditor.FileEditorManager;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -345,6 +346,11 @@ public class GitBranchUtil {
     @Nullable
     public static GitRepository getCurrentRepository(@Nonnull Project project) {
         return getRepositoryOrGuess(project, DvcsUtil.getSelectedFile(project));
+    }
+
+    @Nullable
+    public static GitRepository guessRepositoryForOperation(@Nonnull Project project, @Nonnull DataContext dataContext) {
+        return DvcsUtil.guessRepositoryForOperation(project, GitUtil.getRepositoryManager(project), dataContext);
     }
 
     @Nullable
