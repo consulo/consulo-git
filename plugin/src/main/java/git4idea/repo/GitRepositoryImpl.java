@@ -47,6 +47,8 @@ public class GitRepositoryImpl extends RepositoryImpl implements GitRepository {
     private final VirtualFile myGitDir;
     @Nonnull
     private final GitRepositoryFiles myRepositoryFiles;
+    @Nonnull
+    private final GitObjectFormat myObjectFormat;
 
     @Nullable
     private final GitUntrackedFilesHolder myUntrackedFilesHolder;
@@ -66,6 +68,7 @@ public class GitRepositoryImpl extends RepositoryImpl implements GitRepository {
         myGitDir = gitDir;
         myRepositoryFiles = GitRepositoryFiles.getInstance(gitDir);
         myReader = new GitRepositoryReader(myRepositoryFiles);
+        myObjectFormat = GitConfig.read(myRepositoryFiles.getConfigFile()).getObjectFormat();
         myInfo = readRepoInfo();
         myTagsHolder = new GitRepositoryTagsHolderImpl(this);
         myWorkingTreeHolder = new GitWorkingTreeHolderImpl(this);
@@ -144,6 +147,12 @@ public class GitRepositoryImpl extends RepositoryImpl implements GitRepository {
     @Override
     public GitRepoInfo getInfo() {
         return myInfo;
+    }
+
+    @Nonnull
+    @Override
+    public GitObjectFormat getObjectFormat() {
+        return myObjectFormat;
     }
 
     @Nullable

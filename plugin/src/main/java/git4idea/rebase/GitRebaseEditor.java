@@ -33,7 +33,6 @@ import consulo.ui.ex.awt.table.JBTable;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ListWithSelection;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.GitUtil;
 import jakarta.annotation.Nonnull;
@@ -49,6 +48,11 @@ import java.util.*;
  * Interactive rebase editor. It allows reordering of the entries and changing commit status.
  */
 public class GitRebaseEditor extends DialogWrapper implements DataProvider {
+    private static final List<GitRebaseEntry.Action> EDITABLE_ACTIONS = GitRebaseEntry.KNOWN_ACTIONS.stream()
+        .filter(action -> action != GitRebaseEntry.Action.UPDATE_REF.INSTANCE)
+        .<GitRebaseEntry.Action>map(action -> action)
+        .toList();
+
     @Nonnull
     private final Project myProject;
     @Nonnull
@@ -76,7 +80,7 @@ public class GitRebaseEditor extends DialogWrapper implements DataProvider {
         myCommitsTable.setIntercellSpacing(JBUI.emptySize());
 
         JComboBox<GitRebaseEntry.Action> editorComboBox = new ComboBox<>();
-        for (GitRebaseEntry.Action action : GitRebaseEntry.Action.values()) {
+        for (GitRebaseEntry.Action action : EDITABLE_ACTIONS) {
             editorComboBox.addItem(action);
         }
         TableColumn actionColumn = myCommitsTable.getColumnModel().getColumn(MyTableModel.ACTION_COLUMN);
@@ -129,13 +133,13 @@ public class GitRebaseEditor extends DialogWrapper implements DataProvider {
             return;
         }
         int i = 0;
-        while (i < entries.size() && entries.get(i).getAction() == GitRebaseEntry.Action.skip) {
+        while (i < entries.size() && entries.get(i).getAction() == GitRebaseEntry.Action.DROP.INSTANCE) {
             i++;
         }
         if (i < entries.size()) {
             GitRebaseEntry.Action action = entries.get(i).getAction();
-            if (action == GitRebaseEntry.Action.squash || action == GitRebaseEntry.Action.fixup) {
-                setErrorText(GitLocalize.rebaseEditorInvalidSquash(StringUtil.toLowerCase(action.name())));
+            if (action == GitRebaseEntry.Action.SQUASH.INSTANCE || action instanceof GitRebaseEntry.Action.FIXUP) {
+                setErrorText(GitLocalize.rebaseEditorInvalidSquash(action.getCommand()));
                 setOKActionEnabled(false);
                 return;
             }
@@ -221,7 +225,7 @@ public class GitRebaseEditor extends DialogWrapper implements DataProvider {
         public Object getValueAt(int rowIndex, int columnIndex) {
             GitRebaseEntry e = myEntries.get(rowIndex);
             return switch (columnIndex) {
-                case ACTION_COLUMN -> new ListWithSelection<>(Arrays.asList(GitRebaseEntry.Action.values()), e.getAction());
+                case ACTION_COLUMN -> new ListWithSelection<>(EDITABLE_ACTIONS, e.getAction());
                 case HASH_COLUMN -> e.getCommit();
                 case SUBJECT_COLUMN -> e.getSubject();
                 default -> throw new IllegalArgumentException("Unsupported column index: " + columnIndex);
@@ -282,7 +286,7 @@ public class GitRebaseEditor extends DialogWrapper implements DataProvider {
 
         private void setRowAction(@Nonnull Object aValue, int rowIndex, int columnIndex) {
             GitRebaseEntry e = myEntries.get(rowIndex);
-            e.setAction((GitRebaseEntry.Action)aValue);
+            myEntries.set(rowIndex, new GitRebaseEntry((GitRebaseEntry.Action) aValue, e.getCommit(), e.getSubject()));
             fireTableCellUpdated(rowIndex, columnIndex);
         }
 

@@ -1,5 +1,13 @@
 action.Annotate.with.Blame.text:
     text: A_nnotate with Git Blame
+action.Git.Interactive.Rebase.operation.name:
+    text: interactive in-memory rebase
+action.NotificationAction.GitRewordOperation.text.edit.again:
+    text: Edit again
+action.NotificationAction.GitRewordOperation.text.undo:
+    text: Undo
+activity.name.reset:
+    text: Git reset
 error.commit.cant.commit.with.unmerged.paths:
     text: Committing is not possible because you have unmerged files.
 git.add.to.exclude.file.action.description:
@@ -237,6 +245,8 @@ commit.author:
     text: 'A&uthor:'
 commit.author.tooltip:
     text: '<html>Specify a commit author here if it is different from committer. The author should be in the format: Author Name &lt;author@ema.il&gt;</html>'
+commit.options.create.extra.commit.with.file.movements:
+    text: Create extra commit with file movements
 commit.sign.off:
     text: Si_gn-off commit
 commit.sign.off.tooltip:
@@ -270,6 +280,10 @@ common.refreshing:
     text: Refreshing files
 computing.annotation:
     text: Computing annotation for {0}
+convert.language.extra.commit.commit.message:
+    text: Rename .{0} to .{1}
+convert.language.extra.commit.description:
+    text: Extra commit for .{0} > .{1} renames
 crlf.convert.convert:
     text: Convert Selected
 crlf.convert.label:
@@ -318,6 +332,8 @@ dialog.title.reset:
     text: Git Reset
 diff.find.error:
     text: 'Finding revision for diff: {0}'
+error.commit.cant.collect.partial.changes:
+    text: Cannot collect partial changes to commit
 error.commit.cant.create.message.file:
     text: Creation of commit message file failed
 error.dialog.title:
@@ -394,6 +410,20 @@ general.error:
     text: Git error
 getting.history:
     text: Getting history for {0}
+git.commit.amend.specific.commit.error.message:
+    text: Failed to amend the commit
+git.commit.amend.specific.commit.merge.conflict.create.anyway.text:
+    text: "Create an “amend!” commit"
+git.commit.amend.specific.commit.merge.conflict.error.message:
+    text: "Cannot amend commit due to conflicts. You can create an “amend!” commit and resolve conflicts manually during interactive rebase."
+git.commit.amend.specific.commit.not.found.error.message:
+    text: Cannot find the commit in the current branch
+git.commit.amend.specific.commit.reset.failed.notification.title:
+    text: "Failed to create an “amend!” commit"
+git.commit.amend.specific.commit.reset.successful.notification.message:
+    text: "“amend!” commit created"
+git.commit.amend.specific.git.version.not.supported.error.message:
+    text: "Amending a specific commit requires Git {0} or newer"
 git.commit.message.empty:
     text: Please specify commit message
 git.commit.message.empty.title:
@@ -445,6 +475,18 @@ git.open.exclude.file.action.text:
     text: Open .git/info/exclude
 git.push.active.close:
     text: Close
+git.reset.failed.notification.title:
+    text: Reset failed
+git.reset.hard.button:
+    text: "&Hard Reset"
+git.reset.operation:
+    text: reset
+git.reset.partially.failed.notification.msg:
+    text: "Reset was successful for {0}\nbut failed for {1}:\n{2}"
+git.reset.partially.failed.notification.title:
+    text: Reset partially failed
+git.reset.successful.notification.message:
+    text: Reset successful
 git.running:
     text: 'Running: {0}'
 git.status.bar.widget.name:
@@ -513,6 +555,32 @@ group.repository.context.menu.text:
     text: _Repository
 group.vcs.menu.text:
     text: _Git
+hook.did.not.run.failed.to.create.stdin.file:
+    text: "Hook ''{0}'' did not run: failed to create an stdin file"
+in.memory.rebase.data.contains.empty.reword.message.for.entry:
+    text: "In-memory rebase data contains empty reword message for entry: {0}"
+in.memory.rebase.data.contains.entry.with.unsupported.action:
+    text: "In-memory rebase data contains entry with unsupported action: {0}"
+in.memory.rebase.data.contains.missing.reword.message.for.entry:
+    text: "In-memory rebase data contains missing reword message for entry: {0}"
+in.memory.rebase.fail.head.move:
+    text: HEAD moved during the commit editing operation
+in.memory.rebase.failed.rebase.data:
+    text: Failed to generate valid in-memory rebase data
+in.memory.rebase.interactive.failed.message:
+    text: Falling back to regular rebase
+in.memory.rebase.interactive.failed.title:
+    text: In-memory rebase failed
+in.memory.rebase.log.interactive.action.notification.successful:
+    text: Rebase successful
+in.memory.rebase.log.interactive.action.notification.undo.failed.title:
+    text: Undo interactive rebase failed
+in.memory.rebase.log.interactive.action.notification.undo.not.allowed.title:
+    text: Cannot undo interactive rebase
+in.memory.rebase.log.interactive.action.progress.indicator.undo.title:
+    text: Undoing interactive rebase…
+in.memory.rebase.log.interactive.failed.title:
+    text: Interactive rebase failed
 index.file.error:
     text: Updating file in the index failed
 init.add.root.message:
@@ -807,6 +875,22 @@ rebase.editor.view:
     text: '&View'
 rebase.editor.view.tooltip:
     text: View commit contents
+rebase.entry.action.name.drop:
+    text: Drop
+rebase.entry.action.name.edit:
+    text: Edit
+rebase.entry.action.name.fixup:
+    text: Fixup
+rebase.entry.action.name.pick:
+    text: Pick
+rebase.entry.action.name.reword:
+    text: Reword
+rebase.entry.action.name.squash:
+    text: Squash
+rebase.entry.action.name.unknown:
+    text: Unknown
+rebase.entry.action.name.update.ref:
+    text: Update Ref
 rebase.from:
     text: '&From:'
 rebase.from.tooltip:
@@ -821,6 +905,12 @@ rebase.invalid.from:
     text: '"From" reference expression is invalid.'
 rebase.invalid.onto:
     text: '"Onto" reference expression is invalid.'
+rebase.log.multiple.commit.editing.action.specific.commit.root.or.merge:
+    text: "Commit {0} has {1} parents"
+rebase.log.reword.action.notification.undo.not.allowed.repository.changed.message:
+    text: Repository has already been changed
+rebase.log.undo.impossible.pushed.to.protected.branch.notification.text:
+    text: "Commits from current branch have already been pushed to protected branch {0}"
 rebase.merge.strategy:
     text: 'Merge &Strategy:'
 rebase.merge.strategy.tooltip:
@@ -839,6 +929,8 @@ rebase.preserve.merges:
     text: '&Preserve Merges'
 rebase.preserve.merges.tooltip:
     text: Preserve merges during rebase instead of squashing them.
+rebase.progress.indicator.preparing.title:
+    text: Preparing to rebase…
 rebase.result.amend:
     text: |-
         Stopped for amending commit while rebasing ({0}/{1}).

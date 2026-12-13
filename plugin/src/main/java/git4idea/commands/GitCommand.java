@@ -49,6 +49,7 @@ public class GitCommand {
     public static final GitCommand CHECK_ATTR = read("check-attr");
     public static final GitCommand CHECK_IGNORE = read("check-ignore");
     public static final GitCommand COMMIT = write("commit");
+    public static final GitCommand COMMIT_TREE = write("commit-tree");
     public static final GitCommand CONFIG = read("config");
     public static final GitCommand CHERRY = read("cherry");
     public static final GitCommand CHERRY_PICK = write("cherry-pick");
@@ -58,13 +59,16 @@ public class GitCommand {
     public static final GitCommand FETCH = read("fetch");  // fetch is a read-command, because it doesn't modify the index
     public static final GitCommand INIT = write("init");
     public static final GitCommand HASH_OBJECT = write("hash-object");
+    public static final GitCommand HOOK = write("hook");
     public static final GitCommand LOG = read("log");
     public static final GitCommand LS_FILES = read("ls-files");
     public static final GitCommand LS_TREE = read("ls-tree");
     public static final GitCommand LS_REMOTE = read("ls-remote");
     public static final GitCommand MERGE = write("merge");
     public static final GitCommand MERGE_BASE = read("merge-base");
+    public static final GitCommand MERGE_TREE = read("merge-tree");
     public static final GitCommand MV = write("mv");
+    public static final GitCommand NOTES = read("notes");
     public static final GitCommand PULL = write("pull");
     public static final GitCommand PUSH = write("push");
     public static final GitCommand REBASE = write("rebase");
@@ -80,11 +84,13 @@ public class GitCommand {
     public static final GitCommand STATUS = Registry.is("git.status.write", true) ? write("status") : read("status");
     public static final GitCommand TAG = read("tag");
     public static final GitCommand UPDATE_INDEX = write("update-index");
+    public static final GitCommand UPDATE_REF = write("update-ref");
 
     /**
      * Name of environment variable that specifies editor for the git
      */
     public static final String GIT_EDITOR_ENV = "GIT_EDITOR";
+    public static final @NonNls String GIT_REFLOG_ACTION_ENV = "GIT_REFLOG_ACTION";
 
     enum LockingPolicy {
         READ,

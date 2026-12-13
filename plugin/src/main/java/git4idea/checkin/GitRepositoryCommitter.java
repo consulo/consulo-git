@@ -21,15 +21,19 @@ import consulo.process.ProcessOutputType;
 import consulo.project.Project;
 import consulo.util.dataholder.Key;
 import consulo.versionControlSystem.VcsException;
+import consulo.versionControlSystem.commit.CommitToAmend;
+import consulo.versionControlSystem.log.base.HashImpl;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.commands.Git;
 import git4idea.commands.GitCommand;
 import git4idea.commands.GitCommandResult;
 import git4idea.commands.GitLineHandler;
 import git4idea.commands.GitLineHandlerAdapter;
+import git4idea.rebase.GitSquashedCommitsMessage;
 import git4idea.repo.GitRepository;
 
 import java.nio.file.Path;
+import java.util.Date;
 import java.util.List;
 
 public class GitRepositoryCommitter {
@@ -41,9 +45,11 @@ public class GitRepositoryCommitter {
     );
 
     private final GitRepository myRepository;
+    private final GitCommitOptions myCommitOptions;
 
-    public GitRepositoryCommitter(GitRepository repository) {
+    public GitRepositoryCommitter(GitRepository repository, GitCommitOptions commitOptions) {
         myRepository = repository;
+        myCommitOptions = commitOptions;
     }
 
     public GitRepository getRepository() {
@@ -59,7 +65,13 @@ public class GitRepositoryCommitter {
     }
 
     public void commitStaged(String commitMessage) throws VcsException {
-        GitCheckinEnvironment.runWithMessageFile(getProject(), getRoot(), commitMessage, this::performCommit);
+        String fullMessage = myCommitOptions.commitToAmend() instanceof CommitToAmend.Specific commitToAmend
+            ? GitSquashedCommitsMessage.formatAmendSpecificCommitMessage(commitToAmend.getSubject(), commitMessage)
+            : commitMessage;
+
+        GitCheckinEnvironment.runWithMessageFile(getProject(), getRoot(), fullMessage, this::performCommit);
+
+        performPostCommitSquashIfNeeded(commitMessage);
     }
 
     private void performCommit(Path messageFile) throws VcsException {
@@ -76,8 +88,8 @@ public class GitRepositoryCommitter {
             }
         });
 
-        handler.addParameters("-F");
-        handler.addAbsoluteFile(messageFile);
+        setCommitMessage(handler, messageFile);
+        setCommitOptions(handler, myCommitOptions);
         handler.endOptions();
 
         GitCommandResult command = Git.getInstance().runCommand(handler);
@@ -90,5 +102,47 @@ public class GitRepositoryCommitter {
             }
             throw e;
         }
+    }
+
+    private void performPostCommitSquashIfNeeded(String commitMessage) throws VcsException {
+        if (myCommitOptions.commitToAmend() instanceof CommitToAmend.Specific commitToAmend) {
+            GitAmendSpecificCommitSquasher.squashAmendCommitIntoTarget(
+                myRepository,
+                HashImpl.build(commitToAmend.getHash().asString()),
+                commitMessage
+            );
+        }
+    }
+
+    private static void setCommitOptions(GitLineHandler handler, GitCommitOptions options) {
+        if (options.commitToAmend() instanceof CommitToAmend.Last) {
+            handler.addParameters("--amend");
+        }
+        if (options.commitToAmend() instanceof CommitToAmend.Specific) {
+            handler.addParameters("--allow-empty");
+        }
+        if (options.isSignOff()) {
+            handler.addParameters("--signoff");
+        }
+        if (options.isSkipHooks()) {
+            handler.addParameters("--no-verify");
+        }
+        if (options.isCleanupCommitMessage()) {
+            handler.addParameters("--cleanup=strip");
+        }
+
+        String commitAuthor = options.commitAuthor();
+        if (commitAuthor != null) {
+            handler.addParameters("--author=" + commitAuthor);
+        }
+        Date commitAuthorDate = options.commitAuthorDate();
+        if (commitAuthorDate != null) {
+            handler.addParameters("--date", GitCheckinEnvironment.COMMIT_DATE_FORMAT.format(commitAuthorDate));
+        }
+    }
+
+    private static void setCommitMessage(GitLineHandler handler, Path messageFile) {
+        handler.addParameters("-F");
+        handler.addAbsoluteFile(messageFile);
     }
 }

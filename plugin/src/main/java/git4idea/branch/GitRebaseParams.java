@@ -15,7 +15,11 @@
  */
 package git4idea.branch;
 
+import consulo.logging.Logger;
 import consulo.util.lang.StringUtil;
+import consulo.versionControlSystem.log.Hash;
+import consulo.versionControlSystem.log.base.HashImpl;
+import git4idea.GitUtil;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
@@ -26,6 +30,57 @@ import static consulo.util.lang.StringUtil.nullize;
 import static java.util.Arrays.asList;
 
 public class GitRebaseParams {
+    private static final Logger LOG = Logger.getInstance(GitRebaseParams.class);
+
+    public sealed interface RebaseUpstream permits RebaseUpstream.Root, RebaseUpstream.Reference {
+        /**
+         * Rebase up to the initial commit, inclusive
+         */
+        final class Root implements RebaseUpstream {
+            public static final Root INSTANCE = new Root();
+
+            private Root() {
+            }
+        }
+
+        sealed class Reference implements RebaseUpstream permits Commit {
+            private final String myRef;
+
+            public Reference(String ref) {
+                myRef = ref;
+            }
+
+            public String getRef() {
+                return myRef;
+            }
+        }
+
+        final class Commit extends Reference {
+            private final Hash myCommit;
+
+            public Commit(Hash commit) {
+                super(commit.asString());
+                myCommit = commit;
+            }
+
+            public Hash getCommit() {
+                return myCommit;
+            }
+        }
+
+        static Reference fromRefString(String ref) {
+            if (ref.isEmpty()) {
+                LOG.error("Empty rebase upstream specified");
+                return new Reference(GitUtil.HEAD);
+            }
+
+            if (GitUtil.isPossibleFullHash(ref)) {
+                return new Commit(HashImpl.build(ref));
+            }
+            return new Reference(ref);
+        }
+    }
+
     @Nullable
     private final String myBranch;
     @Nullable

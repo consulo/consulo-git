@@ -271,6 +271,10 @@ public abstract class GitHandler {
         myErrors.add(ex);
     }
 
+    public void addCustomEnvironmentVariable(String name, String value) {
+        myEnv.put(name, value);
+    }
+
     /**
      * Set processor for standard input. This is a place where input to the git application could be generated.
      *

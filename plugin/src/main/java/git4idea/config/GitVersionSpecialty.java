@@ -257,6 +257,19 @@ public enum GitVersionSpecialty {
         }
     },
 
+    MERGE_TREE_PASS_THREE_TREES_SUPPORTED {
+        @Override
+        public boolean existsIn(@Nonnull GitVersion version) {
+            return version.isLaterOrEqual(getVersion());
+        }
+
+        @Nonnull
+        @Override
+        public GitVersion getVersion() {
+            return new GitVersion(2, 45, 0, 0);
+        }
+    },
+
     LF_SEPARATORS_IN_STDIN {
         @Override
         public boolean existsIn(@Nonnull GitVersion version) {
@@ -266,6 +279,11 @@ public enum GitVersionSpecialty {
     };
 
     public abstract boolean existsIn(@Nonnull GitVersion version);
+
+    @Nonnull
+    public GitVersion getVersion() {
+        return GitVersion.NULL;
+    }
 
     /**
      * A git of windows - the type is of the machine git runs on.

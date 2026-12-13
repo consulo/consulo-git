@@ -22,6 +22,7 @@ import consulo.component.persist.PersistentStateComponent;
 import consulo.component.persist.State;
 import consulo.component.persist.Storage;
 import consulo.component.persist.StoragePathMacros;
+import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 import jakarta.inject.Singleton;
 
@@ -42,6 +43,10 @@ public class GitSharedSettings implements PersistentStateComponent<GitSharedSett
     }
 
     private State myState = new State();
+
+    public static GitSharedSettings getInstance(Project project) {
+        return project.getInstance(GitSharedSettings.class);
+    }
 
     @Nullable
     @Override

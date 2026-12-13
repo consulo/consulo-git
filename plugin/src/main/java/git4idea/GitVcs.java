@@ -480,6 +480,11 @@ public class GitVcs extends AbstractVcs<CommittedChangeList> {
         return true;
     }
 
+    @Override
+    public boolean arePartialChangelistsSupported() {
+        return true;
+    }
+
     @Nonnull
     @Override
     public <S> List<S> filterUniqueRoots(@Nonnull List<S> in, @Nonnull Function<S, VirtualFile> converter) {

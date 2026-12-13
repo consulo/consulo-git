@@ -1,0 +1,15 @@
+// Copyright 2000-2025 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+package git4idea.inMemory;
+
+public class MergeConflictException extends RuntimeException {
+    private final String myDescription;
+
+    public MergeConflictException(String description) {
+        super("Merge conflict with git output:\n" + description);
+        myDescription = description;
+    }
+
+    public String getDescription() {
+        return myDescription;
+    }
+}

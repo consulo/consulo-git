@@ -192,6 +192,15 @@ public interface Git {
     );
 
     @Nonnull
+    GitCommandResult reset(
+        @Nonnull GitRepository repository,
+        @Nonnull GitResetMode mode,
+        @Nonnull String target,
+        @Nullable String reflogMessage,
+        @Nonnull GitLineHandlerListener... listeners
+    );
+
+    @Nonnull
     GitCommandResult resetMerge(@Nonnull GitRepository repository, @Nullable String revision);
 
     @Nonnull
@@ -351,4 +360,26 @@ public interface Git {
 
     @Nonnull
     GitCommandResult unlockWorkingTree(@Nonnull GitRepository repository, @Nonnull GitWorkingTree tree);
+
+    @Nonnull
+    GitCommandResult updateReference(
+        @Nonnull GitRepository repository,
+        @Nonnull String reference,
+        @Nonnull Hash newObjectId,
+        @Nullable String reflogMessage
+    );
+
+    @Nonnull
+    GitCommandResult getObjectType(@Nonnull GitRepository repository, @Nonnull String object);
+
+    @Nullable
+    GitObjectType getObjectTypeEnum(@Nonnull GitRepository repository, @Nonnull String object);
+
+    @Nonnull
+    GitCommandResult runHook(
+        @Nonnull GitRepository repository,
+        @Nonnull String hookName,
+        @Nonnull List<String> hookArgs,
+        @Nonnull List<String> stdinLines
+    );
 }

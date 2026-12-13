@@ -1,125 +1,177 @@
-/*
- * Copyright 2000-2009 JetBrains s.r.o.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// Copyright 2000-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package git4idea.rebase;
 
-import consulo.logging.Logger;
-import jakarta.annotation.Nonnull;
+import consulo.git.localize.GitLocalize;
+import consulo.localize.LocalizeValue;
 
-/**
- * The entry for rebase editor
- */
-class GitRebaseEntry {
-    /**
-     * the logger
-     */
-    private static final Logger LOG = Logger.getInstance(GitRebaseEntry.class);
-    /**
-     * The commit hash
-     */
+import java.util.List;
+import java.util.function.Supplier;
+
+public class GitRebaseEntry {
+    private final Action myAction;
     private final String myCommit;
-    /**
-     * The commit comment subject line
-     */
     private final String mySubject;
-    /**
-     * The action associated with the entry
-     */
-    private Action myAction;
 
-    /**
-     * The constructor
-     *
-     * @param action
-     * @param commit  the commit hash
-     * @param subject the commit subject
-     */
-    public GitRebaseEntry(String action, String commit, String subject) {
+    public GitRebaseEntry(Action action, String commit, String subject) {
+        myAction = action;
         myCommit = commit;
         mySubject = subject;
-        myAction = Action.fromString(action);
     }
 
-    /**
-     * @return the commit hash
-     */
-    public String getCommit() {
-        return myCommit;
-    }
-
-    /**
-     * @return the commit subject
-     */
-    public String getSubject() {
-        return mySubject;
-    }
-
-    /**
-     * @return the action associated with the commit
-     */
     public Action getAction() {
         return myAction;
     }
 
-    /**
-     * @param action a new action to set
-     */
-    public void setAction(Action action) {
-        if (action == null) {
-            LOG.error("The action must not be null");
+    public String getCommit() {
+        return myCommit;
+    }
+
+    public String getSubject() {
+        return mySubject;
+    }
+
+    @Override
+    public String toString() {
+        return myAction + " " + myCommit + " " + mySubject;
+    }
+
+    public abstract static class Action {
+        private final String myCommand;
+        private final boolean myIsCommit;
+        private final Supplier<LocalizeValue> myVisibleName;
+
+        private Action(String command, boolean isCommit, Supplier<LocalizeValue> visibleName) {
+            myCommand = command;
+            myIsCommit = isCommit;
+            myVisibleName = visibleName;
         }
-        else {
-            myAction = action;
+
+        public String getCommand() {
+            return myCommand;
+        }
+
+        public boolean isCommit() {
+            return myIsCommit;
+        }
+
+        public LocalizeValue getVisibleName() {
+            return myVisibleName.get();
+        }
+
+        protected boolean consumeParameter(String parameter) {
+            return false;
+        }
+
+        @Override
+        public String toString() {
+            return myCommand;
+        }
+
+        public static final class PICK extends KnownAction {
+            public static final PICK INSTANCE = new PICK();
+
+            private PICK() {
+                super("pick", true, GitLocalize::rebaseEntryActionNamePick, "p");
+            }
+        }
+
+        public static final class EDIT extends KnownAction {
+            public static final EDIT INSTANCE = new EDIT();
+
+            private EDIT() {
+                super("edit", true, GitLocalize::rebaseEntryActionNameEdit, "e");
+            }
+        }
+
+        public static final class DROP extends KnownAction {
+            public static final DROP INSTANCE = new DROP();
+
+            private DROP() {
+                super("drop", true, GitLocalize::rebaseEntryActionNameDrop, "d");
+            }
+        }
+
+        public static final class REWORD extends KnownAction {
+            public static final REWORD INSTANCE = new REWORD();
+
+            private REWORD() {
+                super("reword", true, GitLocalize::rebaseEntryActionNameReword, "r");
+            }
+        }
+
+        public static final class SQUASH extends KnownAction {
+            public static final SQUASH INSTANCE = new SQUASH();
+
+            private SQUASH() {
+                super("squash", true, GitLocalize::rebaseEntryActionNameSquash, "s");
+            }
+        }
+
+        public static final class FIXUP extends KnownAction {
+            private boolean myOverrideMessage = false;
+
+            public FIXUP() {
+                super("fixup", true, GitLocalize::rebaseEntryActionNameFixup, "f");
+            }
+
+            public boolean getOverrideMessage() {
+                return myOverrideMessage;
+            }
+
+            @Override
+            protected boolean consumeParameter(String parameter) {
+                if (!myOverrideMessage && parameter.equals("-c") || parameter.equals("-C")) {
+                    myOverrideMessage = true;
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        public static final class UPDATE_REF extends KnownAction {
+            public static final UPDATE_REF INSTANCE = new UPDATE_REF();
+
+            private UPDATE_REF() {
+                super("update-ref", false, GitLocalize::rebaseEntryActionNameUpdateRef);
+            }
+        }
+
+        public static final class Other extends Action {
+            public Other(String command) {
+                super(command, false, GitLocalize::rebaseEntryActionNameUnknown);
+            }
         }
     }
 
+    public abstract static class KnownAction extends Action {
+        private final List<String> mySynonyms;
 
-    /**
-     * The action associated with the commit
-     */
-    public enum Action {
-        /**
-         * the pick action
-         */
-        pick,
-        /**
-         * the edit action, the user will be offered to alter commit
-         */
-        edit,
-        /**
-         * the skip action
-         */
-        skip,
-        /**
-         * the squash action (for two or more commits)
-         */
-        squash,
+        private KnownAction(String command, boolean isCommit, Supplier<LocalizeValue> visibleName, String... synonyms) {
+            super(command, isCommit, visibleName);
+            mySynonyms = List.of(synonyms);
+        }
 
-        reword,
+        public List<String> getSynonyms() {
+            return mySynonyms;
+        }
+    }
 
-        fixup;
+    public static final List<KnownAction> KNOWN_ACTIONS = List.of(
+        Action.PICK.INSTANCE,
+        Action.EDIT.INSTANCE,
+        Action.DROP.INSTANCE,
+        Action.REWORD.INSTANCE,
+        Action.SQUASH.INSTANCE,
+        new Action.FIXUP(),
+        Action.UPDATE_REF.INSTANCE
+    );
 
-        @Nonnull
-        static Action fromString(@Nonnull String actionName) {
-            try {
-                return valueOf(actionName.toLowerCase());
-            }
-            catch (IllegalArgumentException e) {
-                LOG.error(e);
-                return pick;
+    public static Action parseAction(String action) {
+        for (KnownAction knownAction : KNOWN_ACTIONS) {
+            if (knownAction.getCommand().equals(action) || knownAction.getSynonyms().contains(action)) {
+                return knownAction;
             }
         }
+        return new Action.Other(action);
     }
 }

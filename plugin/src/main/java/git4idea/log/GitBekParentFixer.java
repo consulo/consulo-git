@@ -148,6 +148,12 @@ class GitBekParentFixer {
 
             @Nullable
             @Override
+            public VcsLogParentFilter getParentFilter() {
+                return null;
+            }
+
+            @Nullable
+            @Override
             public VcsLogRootFilter getRootFilter() {
                 return null;
             }

@@ -61,9 +61,9 @@ public class GitMergeTest extends GitTest {
 
     final ChangeListManager changeListManager = ChangeListManager.getInstance(myProject);
     changeListManager.ensureUpToDate(false);
+    changeListManager.editName(changeListManager.getDefaultChangeList().getName(), "Name");
+    changeListManager.editComment("Name", "Commit message");
     final LocalChangeList changeList = changeListManager.getDefaultChangeList();
-    changeList.setName("Name");
-    changeList.setComment("Commit message");
     final AtomicBoolean res = new AtomicBoolean();
     ApplicationManager.getApplication().invokeAndWait(new Runnable() {
       @Override

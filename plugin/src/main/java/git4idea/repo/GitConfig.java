@@ -51,6 +51,8 @@ public class GitConfig {
     private static final Pattern URL_SECTION = Pattern.compile("url \"(.*)\"");
     private static final Pattern BRANCH_INFO_SECTION = Pattern.compile("branch \"(.*)\"");
     private static final Pattern BRANCH_COMMON_PARAMS_SECTION = Pattern.compile("branch");
+    private static final String EXTENSIONS_SECTION = "extensions";
+    private static final String OBJECT_FORMAT_KEY = "objectformat";
 
     @Nonnull
     private final Collection<Remote> myRemotes;
@@ -58,11 +60,24 @@ public class GitConfig {
     private final Collection<Url> myUrls;
     @Nonnull
     private final Collection<BranchConfig> myTrackedInfos;
+    @Nonnull
+    private final GitObjectFormat myObjectFormat;
 
-    private GitConfig(@Nonnull Collection<Remote> remotes, @Nonnull Collection<Url> urls, @Nonnull Collection<BranchConfig> trackedInfos) {
+    private GitConfig(
+        @Nonnull Collection<Remote> remotes,
+        @Nonnull Collection<Url> urls,
+        @Nonnull Collection<BranchConfig> trackedInfos,
+        @Nonnull GitObjectFormat objectFormat
+    ) {
         myRemotes = remotes;
         myUrls = urls;
         myTrackedInfos = trackedInfos;
+        myObjectFormat = objectFormat;
+    }
+
+    @Nonnull
+    GitObjectFormat getObjectFormat() {
+        return myObjectFormat;
     }
 
     /**
@@ -125,7 +140,12 @@ public class GitConfig {
     @Nonnull
     static GitConfig read(@Nonnull Path configFile) {
         GitConfig emptyConfig =
-            new GitConfig(Collections.<Remote>emptyList(), Collections.<Url>emptyList(), Collections.<BranchConfig>emptyList());
+            new GitConfig(
+                Collections.<Remote>emptyList(),
+                Collections.<Url>emptyList(),
+                Collections.<BranchConfig>emptyList(),
+                GitObjectFormat.SHA1
+            );
         if (!Files.exists(configFile)) {
             LOG.info("No .git/config file at " + configFile);
             return emptyConfig;
@@ -142,7 +162,25 @@ public class GitConfig {
         Pair<Collection<Remote>, Collection<Url>> remotesAndUrls = parseRemotes(ini, GitConfig.class.getClassLoader());
         Collection<BranchConfig> trackedInfos = parseTrackedInfos(ini, GitConfig.class.getClassLoader());
 
-        return new GitConfig(remotesAndUrls.getFirst(), remotesAndUrls.getSecond(), trackedInfos);
+        GitObjectFormat objectFormat = GitObjectFormat.parse(parseObjectFormat(ini));
+
+        return new GitConfig(remotesAndUrls.getFirst(), remotesAndUrls.getSecond(), trackedInfos, objectFormat);
+    }
+
+    @Nullable
+    private static String parseObjectFormat(@Nonnull Ini ini) {
+        String value = null;
+        for (Map.Entry<String, Profile.Section> stringSectionEntry : ini.entrySet()) {
+            if (!stringSectionEntry.getKey().equalsIgnoreCase(EXTENSIONS_SECTION)) {
+                continue;
+            }
+            for (Map.Entry<String, String> option : stringSectionEntry.getValue().entrySet()) {
+                if (option.getKey().equalsIgnoreCase(OBJECT_FORMAT_KEY)) {
+                    value = option.getValue();
+                }
+            }
+        }
+        return value;
     }
 
     @Nonnull

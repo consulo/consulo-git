@@ -15,7 +15,9 @@
  */
 package git4idea.util;
 
+import consulo.application.progress.EmptyProgressIndicator;
 import consulo.application.progress.ProgressIndicator;
+import consulo.application.progress.ProgressManager;
 import consulo.application.util.DateFormatUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -23,6 +25,8 @@ import consulo.project.Project;
 import consulo.project.ui.notification.NotificationService;
 import consulo.util.lang.Clock;
 import consulo.util.lang.StringUtil;
+import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.ref.SimpleReference;
 import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.VcsNotifier;
 import consulo.versionControlSystem.history.VcsRevisionNumber;
@@ -31,12 +35,14 @@ import consulo.virtualFileSystem.VirtualFile;
 import git4idea.commands.Git;
 import git4idea.config.GitVcsSettings;
 import git4idea.merge.GitConflictResolver;
+import git4idea.repo.GitRepository;
 import git4idea.stash.GitChangesSaver;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
@@ -190,5 +196,40 @@ public class GitPreservingProcess {
         else {
             LOG.warn("The changes were already loaded", new Throwable());
         }
+    }
+
+    @Nullable
+    public static <R> R runWithPreservedLocalChanges(
+        @Nonnull GitRepository repository,
+        @Nonnull String operationTitle,
+        @Nonnull String destinationName,
+        @Nonnull ThrowableSupplier<R, VcsException> operation
+    ) throws VcsException {
+        SimpleReference<R> result = SimpleReference.create();
+        SimpleReference<VcsException> error = SimpleReference.create();
+        ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
+        GitVcsSettings.UpdateChangesPolicy saveMethod = GitVcsSettings.getInstance(repository.getProject()).updateChangesPolicy();
+        GitPreservingProcess process = new GitPreservingProcess(
+            repository.getProject(),
+            Git.getInstance(),
+            List.of(repository.getRoot()),
+            operationTitle,
+            destinationName,
+            saveMethod,
+            indicator != null ? indicator : new EmptyProgressIndicator(),
+            () -> {
+                try {
+                    result.set(operation.get());
+                }
+                catch (VcsException e) {
+                    error.set(e);
+                }
+            }
+        );
+        process.execute();
+        if (!error.isNull()) {
+            throw error.get();
+        }
+        return result.get();
     }
 }

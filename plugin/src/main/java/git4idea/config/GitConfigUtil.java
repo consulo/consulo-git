@@ -24,6 +24,8 @@ import consulo.versionControlSystem.VcsException;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.commands.GitCommand;
 import git4idea.commands.GitSimpleHandler;
+import git4idea.inMemory.GitCommitMessageFormatter;
+import git4idea.repo.GitProjectConfigurationCache;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
@@ -38,6 +40,13 @@ public class GitConfigUtil {
     public static final String USER_EMAIL = "user.email";
     public static final String BRANCH_AUTOSETUP_REBASE = "branch.autosetuprebase";
     public static final String CORE_AUTOCRLF = "core.autocrlf";
+    public static final String UPDATE_REFS = "rebase.updateRefs";
+    public static final String CORE_COMMENT_CHAR = "core.commentChar";
+    public static final String COMMIT_CLEANUP = "commit.cleanup";
+    public static final String GPG_COMMIT_SIGN = "commit.gpgSign";
+    public static final String GPG_COMMIT_SIGN_KEY = "user.signingkey";
+
+    public static final String DEFAULT_COMMENT_CHAR = "#";
 
     private GitConfigUtil() {
     }
@@ -82,7 +91,10 @@ public class GitConfigUtil {
      * @return true if the value represents "true", false if the value represents "false", null if the value doesn't look like a boolean value.
      */
     @Nullable
-    public static Boolean getBooleanValue(@Nonnull String value) {
+    public static Boolean getBooleanValue(@Nullable String value) {
+        if (value == null) {
+            return null;
+        }
         value = value.toLowerCase(Locale.ENGLISH);
         if (Set.of("true", "yes", "on", "1").contains(value)) {
             return true;
@@ -174,6 +186,29 @@ public class GitConfigUtil {
         }
         catch (NumberFormatException ex) {
             return null;
+        }
+    }
+
+    public static boolean isRebaseUpdateRefsEnabledCached(@Nonnull Project project, @Nonnull VirtualFile root) {
+        return Boolean.TRUE.equals(getBooleanValue(GitProjectConfigurationCache.getInstance(project)
+            .readRepositoryConfig(root, UPDATE_REFS)));
+    }
+
+    @Nonnull
+    public static GitCommitMessageFormatter.CleanupMode getCommitMessageCleanupModeCached(@Nonnull Project project,
+                                                                                          @Nonnull VirtualFile root) {
+        String mode = GitProjectConfigurationCache.getInstance(project).readRepositoryConfig(root, COMMIT_CLEANUP);
+        return GitCommitMessageFormatter.CleanupMode.parse(mode);
+    }
+
+    @Nonnull
+    public static String getCommitMessageCommentCharCached(@Nonnull Project project, @Nonnull VirtualFile root) {
+        String commentString = GitProjectConfigurationCache.getInstance(project).readRepositoryConfig(root, CORE_COMMENT_CHAR);
+        if (commentString == null) {
+            return DEFAULT_COMMENT_CHAR;
+        }
+        else {
+            return commentString;
         }
     }
 

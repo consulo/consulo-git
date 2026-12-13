@@ -1,1 +1,2 @@
 Initial code was get for IntelliJ IDEA Community Edition. Github repo : github.com/JetBrains/intellij-community
+Contains code inspired by git-revise (https://github.com/mystor/git-revise), licensed under the MIT License (see plugin/src/main/java/git4idea/inMemory/LICENSE.git-revise).

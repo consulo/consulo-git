@@ -34,6 +34,7 @@ import consulo.util.lang.StringUtil;
 import consulo.versionControlSystem.*;
 import consulo.versionControlSystem.change.Change;
 import consulo.versionControlSystem.change.ChangeListManager;
+import consulo.versionControlSystem.change.ChangesUtil;
 import consulo.versionControlSystem.change.ContentRevision;
 import consulo.versionControlSystem.distributed.DvcsUtil;
 import consulo.versionControlSystem.distributed.repository.Repository;
@@ -57,6 +58,7 @@ import git4idea.changes.GitCommittedChangeList;
 import git4idea.commands.*;
 import git4idea.config.GitConfigUtil;
 import git4idea.repo.GitBranchTrackInfo;
+import git4idea.repo.GitObjectFormat;
 import git4idea.repo.GitRemote;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
@@ -114,6 +116,7 @@ public class GitUtil {
     private static final String HEAD_FILE = "HEAD";
 
     private static final Pattern HASH_STRING_PATTERN = Pattern.compile("[a-fA-F0-9]{40}");
+    public static final Pattern HASH_REGEX = Pattern.compile("[a-fA-F0-9]{7,64}");
 
     /**
      * A private constructor to suppress instance creation
@@ -1243,6 +1246,42 @@ public class GitUtil {
         return FileUtil.getRelativePath(root, after.getFile().getPath(), File.separatorChar);
     }
 
+    public static <T> String getLogString(
+        String root,
+        Collection<? extends T> changes,
+        Function<? super T, ? extends @org.jspecify.annotations.Nullable FilePath> beforePathGetter,
+        Function<? super T, ? extends @org.jspecify.annotations.Nullable FilePath> afterPathGetter
+    ) {
+        return StringUtil.join(changes, change -> {
+            FilePath after = afterPathGetter.apply(change);
+            FilePath before = beforePathGetter.apply(change);
+            if (before == null) {
+                return "A: " + getLogString(root, after);
+            }
+            else if (after == null) {
+                return "D: " + getLogString(root, before);
+            }
+            else if (ChangesUtil.equalsCaseSensitive(before, after)) {
+                return "M: " + getLogString(root, after);
+            }
+            else {
+                return "R: " + getLogString(root, before) + " -> " + getLogString(root, after);
+            }
+        }, ", ");
+    }
+
+    public static String getLogString(String root, FilePath filePath) {
+        String path = getRelativePath(root, filePath);
+        if (path != null) {
+            return path;
+        }
+        return filePath.getPath();
+    }
+
+    public static @org.jspecify.annotations.Nullable String getRelativePath(String root, FilePath filePath) {
+        return FileUtil.getRelativePath(root, filePath.getPath(), File.separatorChar);
+    }
+
     /**
      * <p>Finds the local changes which are "the same" as the given changes.</p>
      * <p>The purpose of this method is to get actual local changes after some other changes were applied to the working tree
@@ -1316,6 +1355,28 @@ public class GitUtil {
 
     public static boolean isHashString(@Nonnull String revision) {
         return HASH_STRING_PATTERN.matcher(revision).matches();
+    }
+
+    public static boolean isPossibleHash(@Nonnull String revision) {
+        return HASH_REGEX.matcher(revision).matches();
+    }
+
+    public static boolean isPossibleFullHash(@Nonnull String revision) {
+        int length = revision.length();
+        for (GitObjectFormat format : GitObjectFormat.values()) {
+            if (length == format.getHexSize()) {
+                return isPossibleHash(revision);
+            }
+        }
+        return false;
+    }
+
+    public static void updateHeadReference(
+        @Nonnull GitRepository repository,
+        @Nonnull Hash newObjectId,
+        @Nullable String reflogMessage
+    ) throws VcsException {
+        Git.getInstance().updateReference(repository, HEAD, newObjectId, reflogMessage).throwOnError();
     }
 
     public static <T extends GitHandler> T createHandlerWithPaths(

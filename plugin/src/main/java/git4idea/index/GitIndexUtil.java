@@ -2,12 +2,14 @@
 package git4idea.index;
 
 import consulo.logging.Logger;
+import consulo.process.ProcessOutputType;
 import consulo.process.ProcessOutputTypes;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.dataholder.Key;
 import consulo.versionControlSystem.FilePath;
 import consulo.versionControlSystem.VcsException;
+import consulo.versionControlSystem.history.VcsRevisionNumber;
 import consulo.versionControlSystem.log.Hash;
 import consulo.versionControlSystem.log.base.HashImpl;
 import consulo.versionControlSystem.util.VcsFileUtil;
@@ -88,6 +90,57 @@ public final class GitIndexUtil {
         return result;
     }
 
+    public static @Nullable StagedFile listTree(GitRepository repository,
+                                                FilePath filePath,
+                                                VcsRevisionNumber revision) throws VcsException {
+        List<StagedFileOrDirectory> result = listTree(repository, Collections.singleton(filePath), revision);
+        if (result.size() != 1 || !(result.get(0) instanceof StagedFile)) {
+            return null;
+        }
+        return (StagedFile) result.get(0);
+    }
+
+    public static List<StagedFileOrDirectory> listTree(GitRepository repository,
+                                                       Collection<? extends FilePath> filePaths,
+                                                       VcsRevisionNumber revision) throws VcsException {
+        List<StagedFileOrDirectory> result = new ArrayList<>();
+        for (List<String> paths : VcsFileUtil.chunkPaths(repository.getRoot(), new ArrayList<FilePath>(filePaths))) {
+            result.addAll(listTreeForRawPaths(repository, paths, revision));
+        }
+        return result;
+    }
+
+    public static List<StagedFileOrDirectory> listTreeForRawPaths(GitRepository repository,
+                                                                  List<String> filePaths,
+                                                                  VcsRevisionNumber revision) throws VcsException {
+        return listTreeForRawPaths(repository.getProject(), repository.getRoot(), filePaths, revision);
+    }
+
+    public static List<StagedFileOrDirectory> listTreeForRawPaths(Project project,
+                                                                  VirtualFile repositoryRoot,
+                                                                  List<String> filePaths,
+                                                                  VcsRevisionNumber revision) throws VcsException {
+        List<StagedFileOrDirectory> result = new ArrayList<>();
+
+        GitLineHandler h = new GitLineHandler(project, repositoryRoot, GitCommand.LS_TREE);
+        h.addParameters(revision.asString());
+        h.endOptions();
+        h.addParameters(filePaths);
+
+        h.addLineListener(new GitLineHandlerAdapter() {
+            @Override
+            public void onLineAvailable(String line, Key outputType) {
+                if (!ProcessOutputType.isStdout(outputType)) {
+                    return;
+                }
+                ContainerUtil.addIfNotNull(result, parseListTreeRecord(repositoryRoot, line));
+            }
+        });
+        Git.getInstance().runCommandWithoutCollectingOutput(h).throwOnError();
+
+        return result;
+    }
+
     private static @Nullable StagedFile parseListFilesStagedRecord(VirtualFile root, String line) {
         try {
             StringScanner s = new StringScanner(line);
@@ -103,6 +156,33 @@ public final class GitIndexUtil {
             FilePath path = VcsUtil.getFilePath(root, GitUtil.unescapePath(filePath));
             boolean executable = EXECUTABLE_MODE.equals(permissions);
             return new StagedFile(path, hash, executable);
+        }
+        catch (VcsException e) {
+            LOG.warn(e);
+            return null;
+        }
+    }
+
+    public static @Nullable StagedFileOrDirectory parseListTreeRecord(VirtualFile root, String line) {
+        try {
+            StringScanner s = new StringScanner(line);
+            String permissions = s.spaceToken();
+            String type = s.spaceToken();
+            String hash = s.tabToken();
+            String filePath = GitUtil.unescapePath(s.line());
+
+            if ("tree".equals(type)) {
+                return new StagedDirectory(VcsUtil.getFilePath(root, filePath, true));
+            }
+            if ("commit".equals(type)) {
+                return new StagedSubrepo(VcsUtil.getFilePath(root, filePath, true), hash);
+            }
+            if (!"blob".equals(type)) {
+                return null;
+            }
+
+            boolean executable = EXECUTABLE_MODE.equals(permissions);
+            return new StagedFile(VcsUtil.getFilePath(root, filePath), hash, executable);
         }
         catch (VcsException e) {
             LOG.warn(e);
@@ -206,6 +286,30 @@ public final class GitIndexUtil {
         @Override
         public String toString() {
             return "StagedFile[" + myPath + "] at [" + myBlobHash + "]";
+        }
+    }
+
+    public static class StagedDirectory extends StagedFileOrDirectory {
+        public StagedDirectory(FilePath path) {
+            super(path);
+        }
+    }
+
+    public static class StagedSubrepo extends StagedFileOrDirectory {
+        private final String myBlobHash;
+
+        public StagedSubrepo(FilePath path, String blobHash) {
+            super(path);
+            myBlobHash = blobHash;
+        }
+
+        public String getBlobHash() {
+            return myBlobHash;
+        }
+
+        @Override
+        public String toString() {
+            return "StagedSubRepo[" + myPath + "] at [" + myBlobHash + "]";
         }
     }
 }

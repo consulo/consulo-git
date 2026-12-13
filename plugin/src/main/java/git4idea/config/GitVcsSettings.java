@@ -95,6 +95,7 @@ public class GitVcsSettings implements PersistentStateComponent<GitVcsSettings.S
         public List<GitForcePushType> FORCE_PUSH_TYPES = new ArrayList<>();
         public GitPushTagMode PUSH_TAGS = null;
         public boolean SIGN_OFF_COMMIT = false;
+        public boolean COMMIT_RENAMES_SEPARATELY = true;
         public GitIncomingRemoteCheckStrategy INCOMING_COMMITS_CHECK_STRATEGY = GitIncomingRemoteCheckStrategy.LS_REMOTE;
 
         @AbstractCollection(surroundWithTag = false)
@@ -316,6 +317,14 @@ public class GitVcsSettings implements PersistentStateComponent<GitVcsSettings.S
 
     public void setSignOffCommit(boolean state) {
         myState.SIGN_OFF_COMMIT = state;
+    }
+
+    public boolean isCommitRenamesSeparately() {
+        return myState.COMMIT_RENAMES_SEPARATELY;
+    }
+
+    public void setCommitRenamesSeparately(boolean value) {
+        myState.COMMIT_RENAMES_SEPARATELY = value;
     }
 
     @Nonnull

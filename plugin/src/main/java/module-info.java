@@ -63,8 +63,10 @@ module com.intellij.git {
     exports git4idea.checkin;
     exports git4idea.checkout;
     exports git4idea.cherrypick;
+    exports git4idea.commit;
     exports git4idea.commands;
     exports git4idea.config;
+    exports git4idea.config.gpg;
     exports git4idea.crlf;
     exports git4idea.diff;
     exports git4idea.fetch;
@@ -73,10 +75,16 @@ module com.intellij.git {
     exports git4idea.history.wholeTree;
     exports git4idea.i18n;
     exports git4idea.index;
+    exports git4idea.inMemory;
+    exports git4idea.inMemory.objects;
+    exports git4idea.inMemory.rebase;
+    exports git4idea.inMemory.rebase.log;
     exports git4idea.log;
     exports git4idea.merge;
     exports git4idea.push;
     exports git4idea.rebase;
+    exports git4idea.rebase.interactive;
+    exports git4idea.rebase.log;
     exports git4idea.remote;
     exports git4idea.remote.hosting;
     exports git4idea.remote.hosting.action;

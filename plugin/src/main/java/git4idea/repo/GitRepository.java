@@ -83,6 +83,9 @@ public interface GitRepository extends Repository {
     @Nonnull
     GitRepoInfo getInfo();
 
+    @Nonnull
+    GitObjectFormat getObjectFormat();
+
     /**
      * Returns the current branch of this Git repository.
      * If the repository is being rebased, then the current branch is the branch being rebased (which was current before the rebase

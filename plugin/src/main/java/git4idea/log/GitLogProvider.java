@@ -48,6 +48,7 @@ import git4idea.branch.GitBranchUtil;
 import git4idea.branch.GitBranchesCollection;
 import git4idea.config.GitVersionSpecialty;
 import git4idea.history.GitHistoryUtils;
+import git4idea.history.GitLogCommandParameters;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryChangeListener;
 import git4idea.repo.GitRepositoryManager;
@@ -566,12 +567,44 @@ public class GitLogProvider implements VcsLogProvider {
             return Collections.emptyList();
         }
 
-        GitRepository repository = getRepository(root);
-        assert repository != null : "repository is null for root " + root + " but was previously reported as 'ready'";
+        GitLogCommandParameters parameters = getGitLogParameters(myProject, root, filterCollection, range, maxCount);
+        if (parameters == null) {
+            return Collections.emptyList();
+        }
+
+        List<TimedVcsCommit> commits = new ArrayList<>();
+        GitLogUtil.readTimedCommits(
+            myProject,
+            root,
+            parameters.configParameters(),
+            parameters.filterParameters(),
+            vcsUser -> {
+            },
+            vcsRef -> {
+            },
+            commits::add
+        );
+        return commits;
+    }
+
+    @Nullable
+    public static GitLogCommandParameters getGitLogParameters(
+        Project project,
+        VirtualFile root,
+        VcsLogFilterCollection filterCollection,
+        @Nullable VcsLogRangeFilter.RefRange range,
+        int maxCount
+    ) {
+        GitRepository repository = GitRepositoryManager.getInstance(project).getRepositoryForRoot(root);
+        if (repository == null || repository.isFresh()) {
+            return null;
+        }
+
+        List<String> configParameters = new ArrayList<>();
 
         List<String> branchLikeFilterParameters = getBranchLikeFilterParameters(repository, filterCollection, range);
         if (branchLikeFilterParameters.isEmpty()) { // no such branches in this repository => filter matches nothing
-            return Collections.emptyList();
+            return null;
         }
         List<String> filterParameters = new ArrayList<>(branchLikeFilterParameters);
 
@@ -603,7 +636,7 @@ public class GitLogProvider implements VcsLogProvider {
             Collection<String> names = ContainerUtil.map(filterCollection.getUserFilter().getUsers(root), VcsUserUtil::toExactString);
             if (regexp) {
                 List<String> authors = ContainerUtil.map(names, UserNameRegex.EXTENDED_INSTANCE);
-                if (GitVersionSpecialty.LOG_AUTHOR_FILTER_SUPPORTS_VERTICAL_BAR.existsIn(myVcs.getVersion())) {
+                if (GitVersionSpecialty.LOG_AUTHOR_FILTER_SUPPORTS_VERTICAL_BAR.existsIn(project)) {
                     filterParameters.add(prepareParameter("author", StringUtil.join(authors, "|")));
                 }
                 else {
@@ -613,10 +646,21 @@ public class GitLogProvider implements VcsLogProvider {
             else {
                 filterParameters.addAll(ContainerUtil.map(names, a -> prepareParameter("author", StringUtil.escapeBackSlashes(a))));
             }
+            configParameters.add("log.mailmap=false");
         }
 
         if (maxCount > 0) {
             filterParameters.add(prepareParameter("max-count", String.valueOf(maxCount)));
+        }
+
+        VcsLogParentFilter parentFilter = filterCollection.getParentFilter();
+        if (parentFilter != null && !parentFilter.matchesAll()) {
+            if (parentFilter.hasLowerBound()) {
+                filterParameters.add("--min-parents=" + parentFilter.getMinParents());
+            }
+            if (parentFilter.hasUpperBound()) {
+                filterParameters.add("--max-parents=" + parentFilter.getMaxParents());
+            }
         }
 
         // note: structure filter must be the last parameter, because it uses "--" which separates parameters from paths
@@ -632,18 +676,7 @@ public class GitLogProvider implements VcsLogProvider {
             }
         }
 
-        List<TimedVcsCommit> commits = new ArrayList<>();
-        GitLogUtil.readTimedCommits(
-            myProject,
-            root,
-            filterParameters,
-            vcsUser -> {
-            },
-            vcsRef -> {
-            },
-            commits::add
-        );
-        return commits;
+        return new GitLogCommandParameters(configParameters, filterParameters);
     }
 
     @Nullable

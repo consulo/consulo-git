@@ -16,6 +16,7 @@
 package git4idea.commands;
 
 import consulo.annotation.component.ServiceImpl;
+import consulo.git.localize.GitLocalize;
 import consulo.externalProcessAuthHelper.AuthenticationGate;
 import consulo.externalProcessAuthHelper.AuthenticationMode;
 import consulo.logging.Logger;
@@ -51,6 +52,9 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Singleton;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -72,6 +76,8 @@ import static java.util.Collections.singleton;
 public class GitImpl implements Git {
 
   private static final Logger LOG = Logger.getInstance(Git.class);
+  private static final String HOOK_STDIN_FILE_PREFIX = "git-hook-stdin-";
+  private static final String HOOK_STDIN_FILE_SUFFIX = ".txt";
 
   public GitImpl() {
   }
@@ -440,24 +446,38 @@ public class GitImpl implements Git {
                                 @Nonnull GitResetMode mode,
                                 @Nonnull String target,
                                 @Nonnull GitLineHandlerListener... listeners) {
-    return reset(repository, mode.getArgument(), target, listeners);
+    return reset(repository, mode, target, null, listeners);
+  }
+
+  @Override
+  @Nonnull
+  public GitCommandResult reset(@Nonnull GitRepository repository,
+                                @Nonnull GitResetMode mode,
+                                @Nonnull String target,
+                                @Nullable String reflogMessage,
+                                @Nonnull GitLineHandlerListener... listeners) {
+    return reset(repository, mode.getArgument(), target, reflogMessage, listeners);
   }
 
   @Override
   @Nonnull
   public GitCommandResult resetMerge(@Nonnull GitRepository repository, @Nullable String revision) {
-    return reset(repository, "--merge", revision);
+    return reset(repository, "--merge", revision, null);
   }
 
   @Nonnull
   private static GitCommandResult reset(@Nonnull GitRepository repository,
                                         @Nonnull String argument,
                                         @Nullable String target,
+                                        @Nullable String reflogMessage,
                                         @Nonnull GitLineHandlerListener... listeners) {
     final GitLineHandler handler = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.RESET);
     handler.addParameters(argument);
     if (target != null) {
       handler.addParameters(target);
+    }
+    if (reflogMessage != null) {
+      handler.addCustomEnvironmentVariable(GitCommand.GIT_REFLOG_ACTION_ENV, reflogMessage);
     }
     addListeners(handler, listeners);
     return run(handler);
@@ -1008,6 +1028,93 @@ public class GitImpl implements Git {
   @Override
   public GitCommandResult runCommand(@Nonnull final GitLineHandler handler) {
     return runCommand(() -> handler);
+  }
+
+  @Nonnull
+  @Override
+  public GitCommandResult updateReference(@Nonnull GitRepository repository,
+                                          @Nonnull String reference,
+                                          @Nonnull Hash newObjectId,
+                                          @Nullable String reflogMessage) {
+    GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.UPDATE_REF);
+    h.addParameters(reference, newObjectId.asString());
+    if (reflogMessage != null) {
+      h.addParameters("-m", reflogMessage);
+    }
+    return runCommand(h);
+  }
+
+  @Nonnull
+  @Override
+  public GitCommandResult getObjectType(@Nonnull GitRepository repository, @Nonnull String object) {
+    GitLineHandler h = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.CAT_FILE);
+    h.setSilent(true);
+    h.addParameters("-t", object);
+    return runCommand(h);
+  }
+
+  @Nullable
+  @Override
+  public GitObjectType getObjectTypeEnum(@Nonnull GitRepository repository, @Nonnull String object) {
+    GitCommandResult result = getObjectType(repository, object);
+    if (!result.success()) {
+      return null;
+    }
+    String string = result.getOutputAsJoinedString();
+    try {
+      return GitObjectType.valueOf(StringUtil.toUpperCase(string));
+    }
+    catch (IllegalArgumentException e) {
+      LOG.warn(e);
+      return null;
+    }
+  }
+
+  @Nonnull
+  @Override
+  public GitCommandResult runHook(@Nonnull GitRepository repository,
+                                  @Nonnull String hookName,
+                                  @Nonnull List<String> hookArgs,
+                                  @Nonnull List<String> stdinLines) {
+    // `git hook run` doesn't pass stdin to the hook through its own stdin, only through the file
+    Path stdinFile;
+    if (stdinLines.isEmpty()) {
+      stdinFile = null;
+    }
+    else {
+      try {
+        stdinFile = Files.createTempFile(HOOK_STDIN_FILE_PREFIX, HOOK_STDIN_FILE_SUFFIX);
+        Files.write(stdinFile, stdinLines, StandardCharsets.UTF_8);
+      }
+      catch (IOException e) {
+        LOG.warn("Failed to prepare stdin file for git hook '" + hookName + "', skipping the hook", e);
+        return GitCommandResult.error(GitLocalize.hookDidNotRunFailedToCreateStdinFile(hookName).get());
+      }
+    }
+
+    try {
+      GitLineHandler handler = new GitLineHandler(repository.getProject(), repository.getRoot(), GitCommand.HOOK);
+      handler.setSilent(true);
+      handler.addParameters("run");
+      if (stdinFile != null) {
+        handler.addParameters("--to-stdin=" + stdinFile.toAbsolutePath());
+      }
+      handler.addParameters(hookName);
+      if (!hookArgs.isEmpty()) {
+        handler.endOptions();
+        handler.addParameters(hookArgs);
+      }
+      return runCommand(handler);
+    }
+    finally {
+      if (stdinFile != null) {
+        try {
+          Files.deleteIfExists(stdinFile);
+        }
+        catch (IOException ignored) {
+        }
+      }
+    }
   }
 
   @Nonnull

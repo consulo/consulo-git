@@ -353,4 +353,17 @@ public class GitRebaseUtils {
             return revision.toString();
         }
     }
+
+    @Nonnull
+    public static String getCommitsRangeToRebase(@Nonnull GitRebaseParams.RebaseUpstream baseBranch, @Nonnull String rebasingBranch) {
+        if (baseBranch instanceof GitRebaseParams.RebaseUpstream.Root) {
+            return rebasingBranch;
+        }
+        else if (baseBranch instanceof GitRebaseParams.RebaseUpstream.Reference baseRef) {
+            return baseRef.getRef() + ".." + rebasingBranch;
+        }
+        else {
+            throw new IllegalArgumentException("Unsupported rebase upstream: " + baseBranch);
+        }
+    }
 }

@@ -60,8 +60,18 @@ class GitInteractiveRebaseFile {
                 s.nextLine();
                 continue;
             }
-            String action = s.spaceToken();
+            String command = s.spaceToken();
+            GitRebaseEntry.Action action = GitRebaseEntry.parseAction(command);
+
             String hash = s.spaceToken();
+            while (true) {
+                boolean paramConsumed = action.consumeParameter(hash);
+                if (!paramConsumed) {
+                    break;
+                }
+                hash = s.spaceToken();
+            }
+
             String comment = s.line();
 
             entries.add(new GitRebaseEntry(action, hash, comment));
@@ -87,8 +97,8 @@ class GitInteractiveRebaseFile {
         PrintWriter out = new PrintWriter(new OutputStreamWriter(new FileOutputStream(myFile), encoding));
         try {
             for (GitRebaseEntry e : entries) {
-                if (e.getAction() != GitRebaseEntry.Action.skip) {
-                    out.println(e.getAction().toString() + " " + e.getCommit() + " " + e.getSubject());
+                if (e.getAction() != GitRebaseEntry.Action.DROP.INSTANCE) {
+                    out.println(e);
                 }
             }
         }
