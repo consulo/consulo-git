@@ -1,6 +1,7 @@
 // Copyright 2000-2021 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package git4idea.ignore.actions;
 
+import consulo.navigation.NavigationRunner;
 import consulo.annotation.component.ActionImpl;
 import consulo.git.localize.GitLocalize;
 import consulo.navigation.OpenFileDescriptorFactory;
@@ -29,7 +30,7 @@ public class OpenGitExcludeAction extends DefaultGitExcludeAction {
             VirtualFile excludeVf =
                 VirtualFileManager.getInstance().refreshAndFindFileByNioPath(repository.getRepositoryFiles().getExcludeFile());
             if (excludeVf != null) {
-                OpenFileDescriptorFactory.getInstance(project).newBuilder(excludeVf).build().navigate(true);
+                NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).newBuilder(excludeVf).build(), true);
             }
         }
     }

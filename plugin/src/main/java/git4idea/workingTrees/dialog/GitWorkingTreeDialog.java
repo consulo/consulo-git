@@ -16,6 +16,7 @@
  */
 package git4idea.workingTrees.dialog;
 
+import consulo.navigation.NavigationRunner;
 import consulo.application.util.UserHomeFileUtil;
 import consulo.disposer.Disposable;
 import consulo.fileChooser.FileChooserDescriptorFactory;
@@ -141,7 +142,7 @@ public final class GitWorkingTreeDialog extends DialogDescriptor {
             if (dialog != null) {
                 dialog.doOkAction(CREATE_WORKTREE_INCLUDE_VALUE);
             }
-            OpenFileDescriptorFactory.getInstance(data.project()).newBuilder(file).build().navigate(true);
+            NavigationRunner.navigate(data.project(), OpenFileDescriptorFactory.getInstance(data.project()).newBuilder(file).build(), true);
         });
         myProjectName = savedState != null ? savedState.projectName() : suggestProjectName();
         myProjectNameModifiedByUser = savedState != null && !savedState.projectName().equals(suggestProjectName());
