@@ -17,7 +17,6 @@ package git4idea.repo
 
 import com.intellij.openapi.application.PluginPathManager
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.util.Processor
 import git4idea.GitBranch
 import git4idea.branch.GitBranchesCollection
 import git4idea.test.GitLightTest
@@ -26,6 +25,8 @@ import org.jetbrains.annotations.NotNull
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+
+import java.util.function.Predicate
 
 import static junit.framework.Assert.*;
 
@@ -99,9 +100,9 @@ public class GitRepositoryReaderTest extends GitLightTest {
   private Collection<GitTestBranch> readBranches(boolean local) throws IOException {
     final Collection<GitTestBranch> branches = new ArrayList<GitTestBranch>();
     final File refsHeads = new File(new File(myGitDir, "refs"), local ? "heads" : "remotes");
-    FileUtil.processFilesRecursively(refsHeads, new Processor<File>() {
+    FileUtil.processFilesRecursively(refsHeads, new Predicate<File>() {
       @Override
-      public boolean process(File file) {
+      public boolean test(File file) {
         if (file.equals(refsHeads)) { // don't process the root
           return true;
         }

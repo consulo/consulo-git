@@ -16,16 +16,15 @@
 package git4idea.branch;
 
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
 import consulo.versionControlSystem.log.Hash;
 import git4idea.GitBranch;
 import git4idea.GitLocalBranch;
 import git4idea.GitReference;
 import git4idea.GitRemoteBranch;
 import git4idea.repo.GitRepositoryReader;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -42,65 +41,57 @@ import java.util.Map;
  * @author Kirill Likhodedov
  */
 public final class GitBranchesCollection {
+    public static final GitBranchesCollection EMPTY = new GitBranchesCollection(Map.of(), Map.of());
 
-  public static final GitBranchesCollection EMPTY =
-    new GitBranchesCollection(Collections.<GitLocalBranch, Hash>emptyMap(), Collections.<GitRemoteBranch, Hash>emptyMap());
+    @Nonnull
+    private final Map<GitLocalBranch, Hash> myLocalBranches;
+    @Nonnull
+    private final Map<GitRemoteBranch, Hash> myRemoteBranches;
 
-  @Nonnull
-  private final Map<GitLocalBranch, Hash> myLocalBranches;
-  @Nonnull
-  private final Map<GitRemoteBranch, Hash> myRemoteBranches;
-
-  public GitBranchesCollection(@Nonnull Map<GitLocalBranch, Hash> localBranches, @Nonnull Map<GitRemoteBranch, Hash> remoteBranches) {
-    myRemoteBranches = remoteBranches;
-    myLocalBranches = localBranches;
-  }
-
-  @Nonnull
-  public Collection<GitLocalBranch> getLocalBranches() {
-    return Collections.unmodifiableCollection(myLocalBranches.keySet());
-  }
-
-  @Nonnull
-  public Collection<GitRemoteBranch> getRemoteBranches() {
-    return Collections.unmodifiableCollection(myRemoteBranches.keySet());
-  }
-
-  @Nullable
-  public Hash getHash(@Nonnull GitBranch branch) {
-    if (branch instanceof GitLocalBranch) {
-      return myLocalBranches.get(branch);
+    public GitBranchesCollection(@Nonnull Map<GitLocalBranch, Hash> localBranches, @Nonnull Map<GitRemoteBranch, Hash> remoteBranches) {
+        myRemoteBranches = remoteBranches;
+        myLocalBranches = localBranches;
     }
-    if (branch instanceof GitRemoteBranch) {
-      return myRemoteBranches.get(branch);
+
+    @Nonnull
+    public Collection<GitLocalBranch> getLocalBranches() {
+        return Collections.unmodifiableCollection(myLocalBranches.keySet());
     }
-    return null;
-  }
 
-  @Nullable
-  public GitLocalBranch findLocalBranch(@Nonnull String name) {
-    return findByName(myLocalBranches.keySet(), name);
-  }
+    @Nonnull
+    public Collection<GitRemoteBranch> getRemoteBranches() {
+        return Collections.unmodifiableCollection(myRemoteBranches.keySet());
+    }
 
-  @Nullable
-  public GitRemoteBranch findRemoteBranch(@Nonnull String name) {
-    return findByName(myRemoteBranches.keySet(), name);
-  }
+    @Nullable
+    public Hash getHash(@Nonnull GitBranch branch) {
+        if (branch instanceof GitLocalBranch) {
+            return myLocalBranches.get(branch);
+        }
+        if (branch instanceof GitRemoteBranch) {
+            return myRemoteBranches.get(branch);
+        }
+        return null;
+    }
 
-  @Nullable
-  public GitBranch findBranchByName(@Nonnull String name) {
-    GitLocalBranch branch = findByName(myLocalBranches.keySet(), name);
-    return branch != null ? branch : findByName(myRemoteBranches.keySet(), name);
-  }
+    @Nullable
+    public GitLocalBranch findLocalBranch(@Nonnull String name) {
+        return findByName(myLocalBranches.keySet(), name);
+    }
 
-  @Nullable
-  private static <T extends GitBranch> T findByName(Collection<T> branches, @Nonnull final String name) {
-    return ContainerUtil.find(branches, new Condition<T>() {
-      @Override
-      public boolean value(T branch) {
-        return GitReference.BRANCH_NAME_HASHING_STRATEGY.equals(name, branch.getName());
-      }
-    });
-  }
+    @Nullable
+    public GitRemoteBranch findRemoteBranch(@Nonnull String name) {
+        return findByName(myRemoteBranches.keySet(), name);
+    }
 
+    @Nullable
+    public GitBranch findBranchByName(@Nonnull String name) {
+        GitLocalBranch branch = findByName(myLocalBranches.keySet(), name);
+        return branch != null ? branch : findByName(myRemoteBranches.keySet(), name);
+    }
+
+    @Nullable
+    private static <T extends GitBranch> T findByName(Collection<T> branches, @Nonnull String name) {
+        return ContainerUtil.find(branches, branch -> GitReference.BRANCH_NAME_HASHING_STRATEGY.equals(name, branch.getName()));
+    }
 }
