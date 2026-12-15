@@ -15,27 +15,26 @@
  */
 package git4idea.test
 
-import com.intellij.dvcs.DvcsPlatformFacade
-import com.intellij.dvcs.test.MockVirtualFile
-import com.intellij.openapi.editor.markup.TextAttributes
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.vcs.*
-import com.intellij.openapi.vcs.changes.VcsAnnotationLocalChangesListener
-import com.intellij.openapi.vcs.history.VcsHistoryCache
-import com.intellij.openapi.vcs.impl.ContentRevisionCache
-import com.intellij.openapi.vcs.impl.VcsDescriptor
-import com.intellij.openapi.vcs.impl.VcsEnvironmentsProxyCreator
-import com.intellij.openapi.vcs.update.UpdatedFiles
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.util.Processor
+import consulo.colorScheme.TextAttributes
+import consulo.project.Project
+import consulo.versionControlSystem.*
+import consulo.versionControlSystem.change.ContentRevisionCache
+import consulo.versionControlSystem.change.VcsAnnotationLocalChangesListener
+import consulo.versionControlSystem.checkout.CheckoutProvider
+import consulo.versionControlSystem.history.VcsHistoryCache
+import consulo.versionControlSystem.root.VcsRoot
+import consulo.versionControlSystem.update.UpdatedFiles
+import consulo.virtualFileSystem.VirtualFile
+import consulo.virtualFileSystem.VirtualFileFilter
 import org.jetbrains.annotations.NotNull
+
+import java.util.function.Predicate
 
 /**
  * 
  * @author Kirill Likhodedov
  */
 public class GitMockVcsManager extends ProjectLevelVcsManager {
-
   Project myProject
   DvcsPlatformFacade myPlatformFacade
   Collection<String> myRoots = []
@@ -84,7 +83,7 @@ public class GitMockVcsManager extends ProjectLevelVcsManager {
   }
 
   @Override
-  void iterateVfUnderVcsRoot(VirtualFile file, Processor<VirtualFile> processor) {
+  void iterateVfUnderVcsRoot(VirtualFile file, Predicate<VirtualFile> processor) {
     throw new UnsupportedOperationException()
   }
 
@@ -260,12 +259,12 @@ public class GitMockVcsManager extends ProjectLevelVcsManager {
   }
 
   @Override
-  void iterateVcsRoot(VirtualFile root, Processor<FilePath> iterator) {
+  void iterateVcsRoot(VirtualFile root, Predicate<FilePath> iterator) {
     throw new UnsupportedOperationException()
   }
 
   @Override
-  void iterateVcsRoot(VirtualFile root, Processor<FilePath> iterator, com.intellij.openapi.vcs.VirtualFileFilter directoryFilter) {
+  void iterateVcsRoot(VirtualFile root, Predicate<FilePath> iterator, VirtualFileFilter directoryFilter) {
     throw new UnsupportedOperationException()
   }
 

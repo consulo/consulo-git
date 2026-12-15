@@ -15,22 +15,16 @@
  */
 package git4idea.branch;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-
-import jakarta.annotation.Nonnull;
-
-import consulo.application.ApplicationManager;
+import consulo.application.Application;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.MessageBoxes;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.Couple;
 import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.change.Change;
-import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
 import git4idea.GitCommit;
 import git4idea.GitExecutionException;
 import git4idea.GitLocalBranch;
@@ -41,6 +35,11 @@ import git4idea.rebase.GitRebaseUtils;
 import git4idea.repo.GitRepository;
 import git4idea.ui.branch.GitCompareBranchesDialog;
 import git4idea.util.GitCommitCompareInfo;
+import jakarta.annotation.Nonnull;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Executes the logic of git branch operations.
@@ -49,7 +48,6 @@ import git4idea.util.GitCommitCompareInfo;
  */
 public final class GitBranchWorker
 {
-
 	private static final Logger LOG = Logger.getInstance(GitBranchWorker.class);
 
 	@Nonnull
@@ -69,14 +67,9 @@ public final class GitBranchWorker
 	public void checkoutNewBranch(@Nonnull final String name, @Nonnull List<GitRepository> repositories)
 	{
 		updateInfo(repositories);
-		repositories = ContainerUtil.filter(repositories, new Condition<GitRepository>()
-		{
-			@Override
-			public boolean value(GitRepository repository)
-			{
-				GitLocalBranch currentBranch = repository.getCurrentBranch();
-				return currentBranch == null || !currentBranch.getName().equals(name);
-			}
+		repositories = ContainerUtil.filter(repositories, repository -> {
+			GitLocalBranch currentBranch = repository.getCurrentBranch();
+			return currentBranch == null || !currentBranch.getName().equals(name);
 		});
 		if(!repositories.isEmpty())
 		{
@@ -97,12 +90,14 @@ public final class GitBranchWorker
 		}
 	}
 
+	@RequiredUIAccess
 	public void checkoutNewBranchStartingFrom(@Nonnull String newBranchName, @Nonnull String startPoint, @Nonnull List<GitRepository> repositories)
 	{
 		updateInfo(repositories);
 		checkoutNewBranchStartingFrom(newBranchName, startPoint, false, repositories);
 	}
 
+	@RequiredUIAccess
 	public void checkoutNewBranchStartingFrom(@Nonnull String newBranchName, @Nonnull String startPoint, boolean overwriteIfNeeded,
 	                                          @Nonnull List<GitRepository> repositories)
 	{
@@ -121,6 +116,7 @@ public final class GitBranchWorker
 		new GitCreateBranchOperation(myProject, myGit, myUiHandler, name, startPoints, force).execute();
 	}
 
+	@RequiredUIAccess
 	public void checkout(@Nonnull final String reference, boolean detach, @Nonnull List<GitRepository> repositories)
 	{
 		updateInfo(repositories);
@@ -140,6 +136,7 @@ public final class GitBranchWorker
 		new GitDeleteRemoteBranchOperation(myProject, myGit, myUiHandler, repositories, branchName).execute();
 	}
 
+	@RequiredUIAccess
 	public void merge(@Nonnull final String branchName, @Nonnull final GitBrancher.DeleteOnMergeOption deleteOnMerge, @Nonnull final List<GitRepository> repositories)
 	{
 		updateInfo(repositories);
@@ -170,22 +167,17 @@ public final class GitBranchWorker
 		new GitRenameBranchOperation(myProject, myGit, myUiHandler, currentName, newName, repositories).execute();
 	}
 
-	public void compare(@Nonnull final String branchName, @Nonnull final List<GitRepository> repositories, @Nonnull final GitRepository selectedRepository)
+	public void compare(@Nonnull String branchName, @Nonnull List<GitRepository> repositories, @Nonnull GitRepository selectedRepository)
 	{
-		final GitCommitCompareInfo myCompareInfo = loadCommitsToCompare(repositories, branchName);
-		if(myCompareInfo == null)
+		GitCommitCompareInfo compareInfo = loadCommitsToCompare(repositories, branchName);
+		if(compareInfo == null)
 		{
 			LOG.error("The task to get compare info didn't finish. Repositories: \n" + repositories + "\nbranch name: " + branchName);
 			return;
 		}
-		ApplicationManager.getApplication().invokeLater(new Runnable()
-		{
-			@Override
-			public void run()
-			{
-				displayCompareDialog(branchName, GitBranchUtil.getCurrentBranchOrRev(repositories), myCompareInfo, selectedRepository);
-			}
-		});
+		Application.get().invokeLater(
+			() -> displayCompareDialog(branchName, GitBranchUtil.getCurrentBranchOrRev(repositories), compareInfo, selectedRepository)
+		);
 	}
 
 	private GitCommitCompareInfo loadCommitsToCompare(List<GitRepository> repositories, String branchName)
@@ -232,6 +224,7 @@ public final class GitBranchWorker
 		return Couple.of(headToBranch, branchToHead);
 	}
 
+	@RequiredUIAccess
 	private void displayCompareDialog(@Nonnull String branchName, @Nonnull String currentBranch, @Nonnull GitCommitCompareInfo compareInfo, @Nonnull GitRepository selectedRepository)
 	{
 		if(compareInfo.isEmpty())
@@ -254,5 +247,4 @@ public final class GitBranchWorker
 			repository.update();
 		}
 	}
-
 }
