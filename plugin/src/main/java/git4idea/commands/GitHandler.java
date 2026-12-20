@@ -15,9 +15,9 @@
  */
 package git4idea.commands;
 
-import java.nio.file.Path;
-import java.nio.file.Files;
+import consulo.application.Application;
 import consulo.component.ProcessCanceledException;
+import consulo.container.plugin.PluginManager;
 import consulo.disposer.Disposable;
 import consulo.disposer.Disposer;
 import consulo.externalProcessAuthHelper.AuthenticationGate;
@@ -27,9 +27,7 @@ import consulo.externalProcessAuthHelper.NativeSshAuthService;
 import consulo.externalProcessAuthHelper.NativeSshGuiAuthenticator;
 import consulo.externalProcessAuthHelper.PassthroughAuthenticationGate;
 import consulo.externalProcessAuthHelper.ScriptGeneratorImpl;
-import consulo.container.plugin.PluginManager;
 import consulo.http.HttpProxyManager;
-import consulo.application.Application;
 import consulo.logging.Logger;
 import consulo.platform.Platform;
 import consulo.process.CommandLineUtil;
@@ -42,9 +40,8 @@ import consulo.proxy.EventDispatcher;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.dataholder.Key;
 import consulo.util.io.FileUtil;
-import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 import consulo.versionControlSystem.FilePath;
 import consulo.versionControlSystem.ProcessEventListener;
 import consulo.versionControlSystem.VcsException;
@@ -52,13 +49,13 @@ import consulo.versionControlSystem.VcsLocaleHelper;
 import consulo.versionControlSystem.util.VcsFileUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.VirtualFileManager;
+import externalApp.nativessh.NativeSshAskPassAppHandler;
 import git4idea.GitVcs;
 import git4idea.config.GitExecutableManager;
 import git4idea.config.GitVcsApplicationSettings;
 import git4idea.config.GitVcsSettings;
 import git4idea.config.GitVersionSpecialty;
 import git4idea.http.GitAskPassAppHandler;
-import externalApp.nativessh.NativeSshAskPassAppHandler;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.jetbrains.git4idea.rt.ssh.GitSSHHandler;
@@ -69,6 +66,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 import static git4idea.commands.GitCommand.LockingPolicy.WRITE;
@@ -114,7 +113,7 @@ public abstract class GitHandler {
     @Nullable
     private AuthenticationGate myAuthenticationGate;
     @Nullable
-    private ThrowableConsumer<? super OutputStream, IOException> myInputProcessor; // The processor for stdin
+    private ThrowingConsumer<? super OutputStream, IOException> myInputProcessor; // The processor for stdin
 
     // if true process might be cancelled
     // note that access is safe because it accessed in unsynchronized block only after process is started, and it does not change after that
@@ -186,7 +185,7 @@ public abstract class GitHandler {
         myPlatform = project.getPlatform();
         // a git of another machine runs with the environment of that machine - the agent gives it
         myEnv = isLocal() ? new HashMap<>(EnvironmentUtil.getEnvironmentMap()) : new HashMap<>();
-        myVcs = ObjectUtil.assertNotNull(GitVcs.getInstance(project));
+        myVcs = Objects.requireNonNull(GitVcs.getInstance(project));
         myWorkingDirectory = directory;
         myWorkingDirectoryVfsPath = directoryVfsPath;
         myCommandLine = new GeneralCommandLine();
@@ -280,7 +279,7 @@ public abstract class GitHandler {
      *
      * @param inputProcessor the processor
      */
-    public void setInputProcessor(@Nullable ThrowableConsumer<? super OutputStream, IOException> inputProcessor) {
+    public void setInputProcessor(@Nullable ThrowingConsumer<? super OutputStream, IOException> inputProcessor) {
         myInputProcessor = inputProcessor;
     }
 
@@ -585,7 +584,7 @@ public abstract class GitHandler {
         myEnv.put(GitCommand.GIT_ASK_PASS_ENV, getCallbackScriptPath(service));
         GitHttpAuthenticator httpAuthenticator = service.createAuthenticator(
             myProject,
-            ObjectUtil.assertNotNull(myUrls),
+            Objects.requireNonNull(myUrls),
             myWorkingDirectory,
             getAuthenticationGateOrPassthrough(),
             myIgnoreAuthenticationRequest
@@ -602,7 +601,7 @@ public abstract class GitHandler {
     private void setupNativeSshAuthenticator() throws IOException {
         NativeSshAuthService service = NativeSshAuthService.getInstance();
 
-        boolean doNotRememberPasswords = ObjectUtil.assertNotNull(myUrls).size() > 1;
+        boolean doNotRememberPasswords = Objects.requireNonNull(myUrls).size() > 1;
         NativeSshGuiAuthenticator authenticator =
             new NativeSshGuiAuthenticator(myProject, getAuthenticationGateOrPassthrough(), myIgnoreAuthenticationRequest, doNotRememberPasswords);
 
@@ -657,7 +656,7 @@ public abstract class GitHandler {
     }
 
     private void setupPuttyAuthenticator() {
-        Collection<String> urls = ObjectUtil.assertNotNull(myUrls);
+        Collection<String> urls = Objects.requireNonNull(myUrls);
         String url = ContainerUtil.getFirstItem(urls);
 
         GitRemoteProtocol remoteProtocol = GitRemoteProtocol.fromUrl(url);
@@ -687,7 +686,7 @@ public abstract class GitHandler {
 
         HttpProxyManager httpProxyManager = HttpProxyManager.getInstance();
         boolean useHttpProxy =
-            httpProxyManager.isHttpProxyEnabled() && !isSshUrlExcluded(httpProxyManager, ObjectUtil.assertNotNull(myUrls));
+            httpProxyManager.isHttpProxyEnabled() && !isSshUrlExcluded(httpProxyManager, Objects.requireNonNull(myUrls));
         myEnv.put(GitSSHHandler.SSH_USE_PROXY_ENV, String.valueOf(useHttpProxy));
 
         if (useHttpProxy) {
@@ -821,7 +820,7 @@ public abstract class GitHandler {
             ProcessHandler processHandler = myProcessHandler;
             OutputStream input = processHandler != null ? processHandler.getProcessInput() : null;
             if (myInputProcessor != null && input != null) {
-                myInputProcessor.consume(input);
+                myInputProcessor.acceptWithException(input);
             }
         }
         catch (IOException e) {
