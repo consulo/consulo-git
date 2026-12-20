@@ -25,7 +25,7 @@ import consulo.project.Project;
 import consulo.project.ui.notification.NotificationService;
 import consulo.util.lang.Clock;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.util.lang.ref.SimpleReference;
 import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.VcsNotifier;
@@ -37,7 +37,6 @@ import git4idea.config.GitVcsSettings;
 import git4idea.merge.GitConflictResolver;
 import git4idea.repo.GitRepository;
 import git4idea.stash.GitChangesSaver;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
@@ -203,7 +202,7 @@ public class GitPreservingProcess {
         @Nonnull GitRepository repository,
         @Nonnull String operationTitle,
         @Nonnull String destinationName,
-        @Nonnull ThrowableSupplier<R, VcsException> operation
+        @Nonnull ThrowingSupplier<R, VcsException> operation
     ) throws VcsException {
         SimpleReference<R> result = SimpleReference.create();
         SimpleReference<VcsException> error = SimpleReference.create();
@@ -219,7 +218,7 @@ public class GitPreservingProcess {
             indicator != null ? indicator : new EmptyProgressIndicator(),
             () -> {
                 try {
-                    result.set(operation.get());
+                    result.set(operation.getWithException());
                 }
                 catch (VcsException e) {
                     error.set(e);

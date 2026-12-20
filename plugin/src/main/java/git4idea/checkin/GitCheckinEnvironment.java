@@ -15,8 +15,6 @@
  */
 package git4idea.checkin;
 
-import consulo.virtualFileSystem.util.LoadTextUtil;
-import consulo.versionControlSystem.util.VcsUtil;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
@@ -46,7 +44,7 @@ import consulo.util.collection.MultiMap;
 import consulo.util.lang.Couple;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 import consulo.versionControlSystem.FilePath;
 import consulo.versionControlSystem.IssueNavigationConfiguration;
 import consulo.versionControlSystem.VcsException;
@@ -77,7 +75,9 @@ import consulo.versionControlSystem.log.base.HashImpl;
 import consulo.versionControlSystem.log.util.VcsUserUtil;
 import consulo.versionControlSystem.root.VcsRoot;
 import consulo.versionControlSystem.ui.RefreshableOnComponent;
+import consulo.versionControlSystem.util.VcsUtil;
 import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.util.LoadTextUtil;
 import git4idea.GitUserRegistry;
 import git4idea.GitUtil;
 import git4idea.GitVcs;
@@ -488,7 +488,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         Collection<? extends ChangedPath> rootChanges,
         Set<? extends ChangedPath> changedWithIndex,
         GitCommitOptions commitOptions,
-        ThrowableConsumer<GitRepositoryCommitter, VcsException> commitStaged
+        ThrowingConsumer<GitRepositoryCommitter, VcsException> commitStaged
     ) {
         List<VcsException> exceptions = new ArrayList<>();
         try {
@@ -522,7 +522,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
                 // Commit the staging area
                 LOG.debug("Performing commit...");
                 GitRepositoryCommitter committer = new GitRepositoryCommitter(repository, commitOptions);
-                commitStaged.consume(committer);
+                commitStaged.acceptWithException(committer);
             }
         }
         catch (VcsException e) {
@@ -761,7 +761,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         }
 
         try {
-            Pair<List<CommitChange>, List<CommitChange>> result = addExplicitMovementsToIndex(repository, changes, movedPaths);
+            Couple<List<CommitChange>> result = addExplicitMovementsToIndex(repository, changes, movedPaths);
             if (result == null) {
                 return Pair.create(changes, exceptions);
             }
@@ -795,7 +795,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         return builder.toString();
     }
 
-    private static @Nullable Pair<List<CommitChange>, List<CommitChange>> addExplicitMovementsToIndex(
+    private static Couple<List<CommitChange>> addExplicitMovementsToIndex(
         GitRepository repository,
         Collection<CommitChange> changes,
         Collection<Movement> allExplicitMoves
@@ -811,7 +811,6 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
             movesMap.put(move.getBefore(), move);
             movesMap.put(move.getAfter(), move);
         }
-
 
         List<CommitChange> nextCommitChanges = new ArrayList<>();
         List<CommitChange> movedChanges = new ArrayList<>();
@@ -835,11 +834,9 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
             }
         }
 
-
         List<FilePath> pathsToDelete = map(explicitMoves, Movement::getBefore);
         LOG.debug(String.format("Updating index for explicit movements: removing: %s", pathsToDelete));
         GitFileUtils.delete(repository.getProject(), repository.getRoot(), pathsToDelete, "--ignore-unmatch");
-
 
         for (Movement move : explicitMoves) {
             FilePath beforeFilePath = move.getBefore();
@@ -889,13 +886,10 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         if (movedChanges.isEmpty()) {
             return null;
         }
-        return Pair.create(movedChanges, nextCommitChanges);
+        return Couple.of(movedChanges, nextCommitChanges);
     }
 
-    private static List<Movement> filterExcludedChanges(
-        Collection<Movement> explicitMoves,
-        Collection<CommitChange> changes
-    ) {
+    private static List<Movement> filterExcludedChanges(Collection<Movement> explicitMoves, Collection<CommitChange> changes) {
         Object2IntMap<FilePath> movedPathsMultiSet = new Object2IntOpenHashMap<>();
         for (Movement move : explicitMoves) {
             movedPathsMultiSet.put(move.getBefore(), movedPathsMultiSet.getInt(move.getBefore()) + 1);
@@ -1268,7 +1262,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
     public static void runWithMessageFile(Project project,
                                           VirtualFile root,
                                           String message,
-                                          ThrowableConsumer<? super Path, ? extends VcsException> task) throws VcsException {
+                                          ThrowingConsumer<? super Path, ? extends VcsException> task) throws VcsException {
         Path messageFile;
         try {
             messageFile = createCommitMessageFile(project, root, message);
@@ -1278,7 +1272,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         }
 
         try {
-            task.consume(messageFile);
+            task.acceptWithException(messageFile);
         }
         finally {
             deleteMessageFile(messageFile);
@@ -1304,10 +1298,7 @@ public class GitCheckinEnvironment implements CheckinEnvironment, AmendCommitAwa
         }
 
         public boolean isMove() {
-            if (myBeforePath == null || myAfterPath == null) {
-                return false;
-            }
-            return !ChangesUtil.equalsCaseSensitive(myBeforePath, myAfterPath);
+            return myBeforePath != null && myAfterPath != null && !ChangesUtil.equalsCaseSensitive(myBeforePath, myAfterPath);
         }
 
         @Override
