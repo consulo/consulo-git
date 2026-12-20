@@ -17,7 +17,7 @@
 package git4idea.commands;
 
 import consulo.util.io.FileUtil;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,7 +27,7 @@ import java.nio.charset.Charset;
 import java.util.Collection;
 
 /**
- * Various factory methods for {@link GitHandler#setInputProcessor(ThrowableConsumer)}
+ * Various factory methods for {@link GitHandler#setInputProcessor(ThrowingConsumer)}
  */
 public final class GitHandlerInputProcessorUtil {
     private static final String DEFAULT_SEPARATOR = "\n";
@@ -35,7 +35,7 @@ public final class GitHandlerInputProcessorUtil {
     private GitHandlerInputProcessorUtil() {
     }
 
-    public static ThrowableConsumer<OutputStream, IOException> writeLines(Collection<String> lines, Charset charset) {
+    public static ThrowingConsumer<OutputStream, IOException> writeLines(Collection<String> lines, Charset charset) {
         return writeLines(lines, DEFAULT_SEPARATOR, charset, false);
     }
 
@@ -47,10 +47,10 @@ public final class GitHandlerInputProcessorUtil {
      * @param charset                charset to use
      * @param endWithSecondSeparator send an additional separator to the output to indicate the end of data.
      *                               On Windows, the output stream won't be closed when this parameter is set to {@code true}.
-     * @return an input processor (a {@link ThrowableConsumer} instance) that writes provided lines to the {@link OutputStream} passed to it.
-     * @see GitHandler#setInputProcessor(ThrowableConsumer)
+     * @return an input processor (a {@link ThrowingConsumer} instance) that writes provided lines to the {@link OutputStream} passed to it.
+     * @see GitHandler#setInputProcessor(ThrowingConsumer)
      */
-    public static ThrowableConsumer<OutputStream, IOException> writeLines(
+    public static ThrowingConsumer<OutputStream, IOException> writeLines(
         Collection<String> lines,
         String separator,
         Charset charset,
@@ -70,7 +70,7 @@ public final class GitHandlerInputProcessorUtil {
         };
     }
 
-    public static ThrowableConsumer<OutputStream, IOException> redirectStream(InputStream stream) {
+    public static ThrowingConsumer<OutputStream, IOException> redirectStream(InputStream stream) {
         return outputStream -> {
             try (outputStream) {
                 FileUtil.copy(stream, outputStream);
@@ -78,7 +78,7 @@ public final class GitHandlerInputProcessorUtil {
         };
     }
 
-    public static ThrowableConsumer<OutputStream, IOException> empty() {
+    public static ThrowingConsumer<OutputStream, IOException> empty() {
         return OutputStream::close;
     }
 }

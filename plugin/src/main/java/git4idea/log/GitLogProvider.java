@@ -15,8 +15,6 @@
  */
 package git4idea.log;
 
-import git4idea.history.GitLogUtil;
-import git4idea.repo.GitSubmodule;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.component.messagebus.MessageBusConnection;
 import consulo.disposer.Disposable;
@@ -27,9 +25,7 @@ import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.HashingStrategy;
 import consulo.util.interner.Interner;
-import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableFunction;
 import consulo.versionControlSystem.FilePath;
 import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.VcsKey;
@@ -43,20 +39,34 @@ import consulo.versionControlSystem.log.util.VcsUserUtil;
 import consulo.versionControlSystem.util.StopWatch;
 import consulo.versionControlSystem.util.VcsFileUtil;
 import consulo.virtualFileSystem.VirtualFile;
-import git4idea.*;
+import git4idea.GitBranch;
+import git4idea.GitLocalBranch;
+import git4idea.GitRemoteBranch;
+import git4idea.GitTag;
+import git4idea.GitUserRegistry;
+import git4idea.GitUtil;
+import git4idea.GitVcs;
 import git4idea.branch.GitBranchUtil;
 import git4idea.branch.GitBranchesCollection;
 import git4idea.config.GitVersionSpecialty;
-import git4idea.history.GitHistoryUtils;
 import git4idea.history.GitLogCommandParameters;
+import git4idea.history.GitLogUtil;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryChangeListener;
 import git4idea.repo.GitRepositoryManager;
+import git4idea.repo.GitSubmodule;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.inject.Inject;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -101,7 +111,7 @@ public class GitLogProvider implements VcsLogProvider {
         myUserRegistry = userRegistry;
         myRefSorter = new GitRefManager(myRepositoryManager);
         myVcsObjectsFactory = factory;
-        myVcs = ObjectUtil.assertNotNull(GitVcs.getInstance(project));
+        myVcs = Objects.requireNonNull(GitVcs.getInstance(project));
     }
 
     @Nonnull
@@ -110,7 +120,7 @@ public class GitLogProvider implements VcsLogProvider {
         if (!isRepositoryReady(root)) {
             return LogDataImpl.empty();
         }
-        GitRepository repository = ObjectUtil.assertNotNull(myRepositoryManager.getRepositoryForRoot(root));
+        GitRepository repository = Objects.requireNonNull(myRepositoryManager.getRepositoryForRoot(root));
 
         // need to query more to sort them manually; this doesn't affect performance: it is equal for -1000 and -2000
         int commitCount = requirements.getCommitCount() * 2;
@@ -408,18 +418,9 @@ public class GitLogProvider implements VcsLogProvider {
 
     @Nonnull
     @Override
-    public List<? extends VcsShortCommitDetails> readShortDetails(
-        @Nonnull final VirtualFile root,
-        @Nonnull List<String> hashes
-    ) throws VcsException {
-        //noinspection Convert2Lambda
-        return VcsFileUtil.foreachChunk(hashes, new ThrowableFunction<List<String>, List<? extends VcsShortCommitDetails>, VcsException>() {
-            @Nonnull
-            @Override
-            public List<? extends VcsShortCommitDetails> apply(@Nonnull List<String> hashes) throws VcsException {
-                return GitLogUtil.collectMetadata(myProject, root, hashes);
-            }
-        });
+    public List<? extends VcsShortCommitDetails> readShortDetails(@Nonnull VirtualFile root, @Nonnull List<String> hashes)
+        throws VcsException {
+        return VcsFileUtil.foreachChunk(hashes, theseHashes -> GitLogUtil.collectMetadata(myProject, root, theseHashes));
     }
 
     @Nonnull
