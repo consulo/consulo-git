@@ -17,6 +17,7 @@ package git4idea.update;
 
 import consulo.application.progress.ProgressIndicator;
 import consulo.component.ProcessCanceledException;
+import consulo.git.localize.GitLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -38,7 +39,14 @@ import consulo.versionControlSystem.util.VcsUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import git4idea.GitUtil;
 import git4idea.branch.GitBranchPair;
-import git4idea.commands.*;
+import git4idea.commands.Git;
+import git4idea.commands.GitCommand;
+import git4idea.commands.GitCommandResult;
+import git4idea.commands.GitLineHandler;
+import git4idea.commands.GitLineHandlerAdapter;
+import git4idea.commands.GitMessageWithFilesDetector;
+import git4idea.commands.GitStandardProgressAnalyzer;
+import git4idea.commands.GitUntrackedFilesOverwrittenByOperationDetector;
 import git4idea.merge.GitConflictResolver;
 import git4idea.merge.GitMerger;
 import git4idea.repo.GitRepository;
@@ -46,9 +54,14 @@ import git4idea.util.GitUIUtil;
 import git4idea.util.GitUntrackedFilesHelper;
 import jakarta.annotation.Nonnull;
 
-import java.nio.file.Path;
 import java.nio.file.Files;
-import java.util.*;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 
 import static java.util.Arrays.asList;
 
@@ -85,7 +98,7 @@ public class GitMergeUpdater extends GitUpdater {
             new GitUntrackedFilesOverwrittenByOperationDetector(myRoot);
 
         LocalizeValue originalText = myProgressIndicator.getText();
-        myProgressIndicator.setText(LocalizeValue.localizeTODO("Merging" + GitUtil.mention(myRepository) + "..."));
+        myProgressIndicator.setText(GitLocalize.progressTextMergingRepository(GitUtil.mention(myRepository)));
         try {
             GitCommandResult result = myGit.merge(
                 myRepository,
@@ -127,10 +140,7 @@ public class GitMergeUpdater extends GitUpdater {
             Collection<Change> changes = getLocalChangesFilteredByFiles(paths);
 
             VcsChangesDialogFactory dialogFactory = myProject.getApplication().getInstance(VcsChangesDialogFactory.class);
-            LocalizeValue description = LocalizeValue.localizeTODO(
-                "Your local changes to the following files would be overwritten by merge.<br/>" +
-                    "Please, commit your changes or stash them before you can merge."
-            );
+            LocalizeValue description = GitLocalize.localChangesWouldBeOverwrittenByMerge();
             DvcsUtil.showAndWait(myProject, () -> dialogFactory.showChanges(myProject, changes).description(description).showAsync());
             return GitUpdateResult.ERROR;
         }
@@ -140,14 +150,14 @@ public class GitMergeUpdater extends GitUpdater {
                 myProject,
                 myRoot,
                 untrackedFilesWouldBeOverwrittenByMergeDetector.getRelativeFilePaths(),
-                LocalizeValue.localizeTODO("merge"),
+                GitLocalize.mergeOperationName(),
                 LocalizeValue.empty()
             );
             return GitUpdateResult.ERROR;
         }
         else {
             LOG.info("Unknown error: " + errorMessage);
-            GitUIUtil.notifyImportantError(myProject, LocalizeValue.localizeTODO("Error merging"), errorMessage);
+            GitUIUtil.notifyImportantError(myProject, GitLocalize.notificationTitleErrorMerging(), errorMessage);
             return GitUpdateResult.ERROR;
         }
     }
@@ -201,7 +211,7 @@ public class GitMergeUpdater extends GitUpdater {
             LOG.info("cancel git reset --merge: " + result.getErrorOutputAsJoinedString());
             GitUIUtil.notifyImportantError(
                 myProject,
-                LocalizeValue.localizeTODO("Couldn't reset merge"),
+                GitLocalize.notificationTitleCouldnTResetMerge(),
                 result.getErrorOutputAsHtmlValue()
             );
         }
@@ -238,8 +248,8 @@ public class GitMergeUpdater extends GitUpdater {
             for (Change change : list.getChanges()) {
                 ContentRevision afterRevision = change.getAfterRevision();
                 ContentRevision beforeRevision = change.getBeforeRevision();
-                if ((afterRevision != null && paths.contains(afterRevision.getFile())) || (beforeRevision != null && paths.contains(
-                    beforeRevision.getFile()))) {
+                if ((afterRevision != null && paths.contains(afterRevision.getFile()))
+                    || (beforeRevision != null && paths.contains(beforeRevision.getFile()))) {
                     changes.add(change);
                 }
             }
@@ -298,8 +308,8 @@ public class GitMergeUpdater extends GitUpdater {
 
         private static Params makeParams() {
             return new Params()
-                .setErrorNotificationTitle(LocalizeValue.localizeTODO("Can't complete update"))
-                .setMergeDescription(LocalizeValue.localizeTODO("Merge conflicts detected. Resolve them before continuing update."));
+                .setErrorNotificationTitle(GitLocalize.mergeUpdateProjectGenericErrorTitle())
+                .setMergeDescription(GitLocalize.mergeUpdateProjectConflictMergeDescriptionLabel());
         }
 
         @Override

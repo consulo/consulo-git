@@ -41,8 +41,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import static consulo.util.lang.ObjectUtil.assertNotNull;
-
 /**
  * The utilities related to rebase functionality
  */
@@ -173,7 +171,7 @@ public class GitRebaseUtils {
         // TODO links to 'rebase', 'resolve conflicts', etc.
         for (GitRepository repository : repositories) {
             Repository.State state = repository.getState();
-            String in = GitUtil.mention(repository);
+            LocalizeValue in = GitUtil.mention(repository);
             String message = null;
             switch (state) {
                 case NORMAL:
