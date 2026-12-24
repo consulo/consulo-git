@@ -1,33 +1,135 @@
+Git.WorkingTrees.delete.current.worktree.checkbox:
+    text: Delete the worktree
+Git.WorkingTrees.delete.current.worktree.project.will.be.closed:
+    text: The project will be closed
+Git.WorkingTrees.delete.worktree.success.message:
+    text: Deleted worktree `{0}`
+Git.WorkingTrees.delete.worktrees.button.close.delete:
+    text: Close and Delete
+Git.WorkingTrees.delete.worktrees.button.do.not.delete:
+    text: Do Not Delete
+Git.WorkingTrees.delete.worktrees.failure.notification.title:
+    text: Worktree deletion failed
+Git.WorkingTrees.delete.worktrees.success.message:
+    text: Deleted {0} {0,choice,1#worktree|2#worktrees}
+Git.WorkingTrees.delete.worktrees.worktree.opened.close.or.cancel:
+    text: |-
+        Worktree {0} is currently opened in {1}.
+        Do you want to close it first?
+Git.WorkingTrees.dialog.delete.worktree.message:
+    text: Delete worktree at `{0}`?
+Git.WorkingTrees.dialog.delete.worktree.title:
+    text: Delete Worktree
+Git.WorkingTrees.dialog.delete.worktree.yes.option:
+    text: Delete Worktree
+Git.WorkingTrees.dialog.delete.worktrees.message:
+    text: Are you sure you want to delete {0} selected worktrees?
+Git.WorkingTrees.dialog.delete.worktrees.title:
+    text: Delete Worktrees
+Git.WorkingTrees.dialog.delete.worktrees.yes.option:
+    text: Delete Worktrees
+Git.WorkingTrees.dialog.inuse.button.try.again:
+    text: Try Again
+Git.WorkingTrees.dialog.inuse.message:
+    text: Could not delete “{0}”. Please close all processes that may be locking files in this directory, then try again.
+Git.WorkingTrees.dialog.inuse.title:
+    text: Worktree Deletion Failed
+Git.WorkingTrees.dialog.prune.worktree.message:
+    text: 'Remove Git records for missing worktrees: `{0}`?'
+Git.WorkingTrees.dialog.prune.worktree.title:
+    text: Prune Worktrees
+Git.WorkingTrees.dialog.prune.worktree.yes.option:
+    text: Prune Worktrees
+Git.WorkingTrees.lock.worktree.failure.notification.title:
+    text: Failed to lock worktree
+Git.WorkingTrees.lock.worktree.success.message:
+    text: Successfully locked worktree `{0}`
+Git.WorkingTrees.open.directory.not.found:
+    text: Worktree directory `{0}` no longer exists
+Git.WorkingTrees.prune.worktree.success.message:
+    text: Successfully pruned worktrees
+Git.WorkingTrees.prune.worktrees.failure.notification.title:
+    text: Failed to prune worktrees
+Git.WorkingTrees.unlock.worktree.failure.notification.title:
+    text: Failed to unlock worktree
+Git.WorkingTrees.unlock.worktree.success.message:
+    text: Successfully unlocked worktree `{0}`
+abort:
+    text: Abort
+abort.operation.cherry.pick.name:
+    text: cherry-pick
+abort.operation.dialog.msg:
+    text: Abort {0}{1}?
+abort.operation.dialog.title:
+    text: Abort {0}
+abort.operation.failed:
+    text: '{0} abort failed'
+abort.operation.indicator.text:
+    text: git {0} --abort{1}
+abort.operation.merge.name:
+    text: merge
+abort.operation.progress.title:
+    text: Aborting {0} Process
+abort.operation.revert.name:
+    text: revert
+abort.operation.succeeded:
+    text: '{0} abort succeeded'
 action.Annotate.with.Blame.text:
     text: A_nnotate with Git Blame
+action.Git.CreateNewWorkingTree.description:
+    text: Create a new Git worktree from the current repository
+action.Git.CreateNewWorkingTree.from.branch.description:
+    text: Create a new Git worktree from the ''{0}'' branch of the current repository
+action.Git.CreateNewWorkingTree.from.branch.text:
+    text: New Worktree from ''{0}''…
+action.Git.CreateNewWorkingTree.from.tag.description:
+    text: Create a new Git worktree from the ''{0}'' tag of the current repository
+action.Git.CreateNewWorkingTree.text:
+    text: New Worktree…
 action.Git.Interactive.Rebase.operation.name:
     text: interactive in-memory rebase
-action.NotificationAction.GitRewordOperation.text.edit.again:
-    text: Edit again
-action.NotificationAction.GitRewordOperation.text.undo:
-    text: Undo
-activity.name.reset:
-    text: Git reset
-error.commit.cant.commit.with.unmerged.paths:
-    text: Committing is not possible because you have unmerged files.
-git.add.to.exclude.file.action.description:
-    text: Add entries to .git/info/exclude
-git.add.to.exclude.file.action.text:
-    text: .git/info/exclude
-git.branches.popup.search.field.empty.text:
-    text: Search for branches{0}{1}
-git.branches.popup.search.field.actions.empty.text:
-    text: "{0,choice,1# and|2#,} actions"
-git.branches.popup.search.field.repositories.empty.text:
-    text: "{0,choice,1# and|2#,} repositories"
 action.Git.Pull.text:
     text: Pull…
+action.Git.Show.WorkingTrees.description:
+    text: Show worktrees in a tool window
+action.Git.Show.WorkingTrees.text:
+    text: Worktrees…
 action.Git.Stash.Silently.text:
     text: Stash Silently
 action.Git.Stash.UnstashAs.description:
     text: Pop or apply selected stash as new branch with or without index
 action.Git.Stash.UnstashAs.text:
     text: Unstash…
+action.Git.WorkingTrees.Lock.text:
+    text: Lock
+action.Git.WorkingTrees.Open.description:
+    text: Open the worktree as a project
+action.Git.WorkingTrees.Open.text:
+    text: Open Worktree
+action.Git.WorkingTrees.OpenReview.description:
+    text: Open the review for this branch
+action.Git.WorkingTrees.OpenReview.text:
+    text: Open Review
+action.Git.WorkingTrees.Prune.description:
+    text: Remove Git records for worktrees whose directories no longer exist
+action.Git.WorkingTrees.Prune.text:
+    text: Prune
+action.Git.WorkingTrees.Refresh.description:
+    text: Refresh the list of worktrees
+action.Git.WorkingTrees.Refresh.text:
+    text: Refresh
+action.Git.WorkingTrees.Remove.description:
+    text: Delete worktree…
+action.Git.WorkingTrees.Remove.text:
+    text: Delete…
+action.Git.WorkingTrees.ToggleLock.text:
+    text: Lock
+action.Git.WorkingTrees.Unlock.text:
+    text: Unlock
+action.NotificationAction.GitRewordOperation.text.edit.again:
+    text: Edit again
+action.NotificationAction.GitRewordOperation.text.undo:
+    text: Undo
 action.add.text:
     text: Add
 action.branches.text:
@@ -58,6 +160,12 @@ action.merge.name:
     text: Merge
 action.merge.text:
     text: Merge…
+action.not.possible.in.fresh.repo.generic:
+    text: Action
+action.open.worktree.for.a.branch.choose.title:
+    text: Choose Worktree to Open
+action.open.worktree.for.a.branch.text:
+    text: Open Worktree…
 action.pull.text:
     text: Pull…
 action.rebase.abort.progress.title:
@@ -98,6 +206,14 @@ action.unstash.name:
     text: Unstash
 action.unstash.text:
     text: Unstash Changes…
+activity.name.abort.command:
+    text: Git abort {0}
+activity.name.checkout:
+    text: Git checkout
+activity.name.reset:
+    text: Git reset
+activity.name.revert:
+    text: Git revert
 add.action.name:
     text: Add
 add.adding:
@@ -135,6 +251,40 @@ annotation.tool.tip:
         Date: {2}
 
         {3}
+apply.changes.applied.for.commits:
+    text: '{0} {1,number} {1,choice,1#commit|2#commits} from {2}'
+apply.changes.everything.applied:
+    text: All changes from {0} have already been {1}
+apply.changes.nothing.to.do:
+    text: Nothing to {0}
+apply.changes.operation.canceled:
+    text: '{0} canceled'
+apply.changes.operation.failed:
+    text: '{0} failed'
+apply.changes.operation.performed.with.conflicts:
+    text: '{0} was performed with conflicts'
+apply.changes.operation.successful:
+    text: '{0} successful'
+apply.changes.operation.successful.for.commits:
+    text: 'However, {0} succeeded for the following {1,choice,1#commit|2#commits}:'
+apply.changes.resolving.conflicts.progress.title:
+    text: Resolving conflicts…
+apply.changes.restore.notification.description:
+    text: Local changes were saved before {0}
+apply.changes.restore.notification.title:
+    text: Restore local changes
+apply.changes.save.and.retry.operation:
+    text: '{0} Changes and Retry'
+apply.changes.skipped:
+    text: '{0} {1,choice,1#was|2#were} skipped, because all changes have already been {2}.'
+apply.changes.unresolved.conflicts.notification.abort.action.text:
+    text: Abort {0}
+apply.changes.unresolved.conflicts.notification.resolve.action.text:
+    text: Resolve…
+apply.changes.unresolved.conflicts.text:
+    text: There are unresolved conflicts in the working tree.
+apply.conflict.dialog.description.label.text:
+    text: Conflicts during {0} of commit {1} made by {2}{3}
 branch.delete.merged_to.many:
     text: 'The branch <code><b>{0}</b></code> is however fully merged to the following branches: <code>{1}</code>.'
 branch.delete.merged_to.one:
@@ -145,6 +295,70 @@ branch.delete.not_fully_merged.description.not_on_branch:
     text: You are currently not on the branch (<code>{1}</code>). <br>The branch <code><b>{0}</b></code> is not fully merged to <code>{2}</code>.<br/>Below is the list of unmerged commits.
 branch.delete.warning:
     text: You may still delete the branch <code><b>{0}</b></code>, but beware that it cannot be undone.
+branch.direction.panel.base.repo.label:
+    text: 'Base repository:'
+branch.direction.panel.branch.label:
+    text: 'Branch:'
+branch.direction.panel.head.repo.label:
+    text: 'Head repository:'
+branch.direction.panel.save.button:
+    text: Save
+branch.direction.panel.select.link:
+    text: Select…
+branch.direction.panel.warning.not.synced:
+    text: |-
+        Local branch is not in sync with remote.
+        ''{0}'' branch will be synced with ''{1}''.
+branch.direction.panel.warning.push:
+    text: |-
+        There is no remote branch for ''{0}''.
+        New remote branch will be created on ''{1}''.
+branch.ui.handler.can.not.operation.name.because.of.unmerged.files:
+    text: Cannot {0} because of unmerged files
+branch.ui.handler.checkout.branch.in.other.worktree.checkout.anyway:
+    text: Checkout Anyway
+branch.ui.handler.checkout.branch.in.other.worktree.message:
+    text: Branch ''{0}'' is already checked out in another worktree.
+branch.ui.handler.checkout.branch.in.other.worktree.message.with.path:
+    text: |-
+        Branch ''{0}'' is already checked out in a worktree at:
+        {1}
+branch.ui.handler.checkout.branch.in.other.worktree.title:
+    text: Worktree Conflict
+branch.ui.handler.delete.all:
+    text: Delete All
+branch.ui.handler.delete.remote.branches:
+    text: Delete Remote {0,choice,1#Branch|2#Branches}
+branch.ui.handler.delete.remote.branches.question:
+    text: Delete remote {0,choice,1#branch|2#branches} {1}?
+branch.ui.handler.delete.tracking.local.branch.as.well:
+    text: Delete tracking local branch {0} as well
+branch.ui.handler.delete.tracking.local.branches:
+    text: 'Delete tracking local branches:'
+branch.ui.handler.do.not.rollback:
+    text: Don't Rollback
+branch.ui.handler.merge.error.notification.title:
+    text: Unresolved files remain.
+branch.ui.handler.merge.notification.description:
+    text: The following files have unresolved conflicts. You need to resolve them before {0}.
+branch.ui.handler.rollback:
+    text: Rollback
+branch.ui.handler.unmerged.files.error.notification.text:
+    text: You need to resolve all merge conflicts before {0}.<br/>After resolving conflicts do not forget to commit your files to the current branch before switching to another branch.
+branch.ui.handler.you.have.to.resolve.all.conflicts.before.operation.name:
+    text: You need to resolve all merge conflicts before {0}.<br/>{1}
+branches.create.new.branch.dialog.title:
+    text: Create New Branch
+branches.fetch.finished:
+    text: Fetched {0} targets
+branches.update.failed:
+    text: Update failed
+branches.update.other.worktree.failed:
+    text: Could not update branch ''{0}'' in the worktree at {1}
+branches.update.other.worktree.finished:
+    text: Updated {0} {0,choice,1#branch|2#branches} checked out in other worktrees
+branches.updating.process:
+    text: Updating branches…
 button.commit.all.files:
     text: Commit All Files
 changes.retrieving:
@@ -173,6 +387,34 @@ checkout.new.branch:
     text: As &new branch
 checkout.new.branch.tooltip:
     text: Enter name of new branch here. Leave blank if you do not want to create a new branch.
+checkout.operation.checked.out:
+    text: Checked out {0}
+checkout.operation.checked.out.new.branch.from:
+    text: Checked out new branch {0} from {1}
+checkout.operation.could.not.checkout.error:
+    text: Could not checkout {0}
+checkout.operation.could.not.checkout.error.title:
+    text: Could not checkout {0}
+checkout.operation.error.during.rollback:
+    text: Error during rollback
+checkout.operation.errors.during.checkout:
+    text: 'Errors during checkout:'
+checkout.operation.errors.during.deleting:
+    text: 'Errors during deleting {0}:'
+checkout.operation.force.checkout:
+    text: '&Force Checkout'
+checkout.operation.however.checkout.has.succeeded.for.the.following:
+    text: 'However, checkout has succeeded for the following {0,choice,1#repository|2#repositories}:'
+checkout.operation.in:
+    text: '{0}{1,choice,0#|1# in {2}}'
+checkout.operation.name:
+    text: checkout
+checkout.operation.previous.branch:
+    text: previous branch
+checkout.operation.revision.not.found:
+    text: Revision not found{0,choice,0#|1# in {1}}
+checkout.operation.you.may.rollback.not.to.let.branches.diverge:
+    text: You may rollback (checkout back to {0}) not to let branches diverge.
 checkout.override.branch:
     text: '&Override'
 checkout.override.tooltip:
@@ -191,6 +433,8 @@ checkout.validate.tooltip:
     text: Use this button to validate reference expression if entered manually.
 checkout.validation.failed:
     text: Source revision validation failed
+cherry.pick.name:
+    text: cherry-pick
 clone.button:
     text: Clone
 clone.destination.directory.description:
@@ -201,6 +445,14 @@ clone.destination.exists.error:
     text: The path {0} exists. Git cannot clone to an existing directory.
 clone.dialog.checking.git.version:
     text: Checking Git version…
+clone.dialog.error.destination.not.exist:
+    text: Clone Failed. Destination doesn't exist
+clone.dialog.error.unable.to.find.destination.directory:
+    text: Unable to find destination directory
+clone.dialog.shallow.clone:
+    text: Shallow clone with a history truncated to
+clone.dialog.shallow.clone.depth:
+    text: commits
 clone.dir.name:
     text: 'Directory &Name:'
 clone.invalid.origin:
@@ -247,10 +499,6 @@ commit.author.tooltip:
     text: '<html>Specify a commit author here if it is different from committer. The author should be in the format: Author Name &lt;author@ema.il&gt;</html>'
 commit.options.create.extra.commit.with.file.movements:
     text: Create extra commit with file movements
-commit.sign.off:
-    text: Si_gn-off commit
-commit.sign.off.tooltip:
-    text: 'Adds the following line at the end of the commit message: Signed-off by: {0}'
 commit.partial.merge.message:
     text: |-
         Partial commit during a {0} is not allowed.
@@ -262,6 +510,10 @@ commit.push.changes:
     text: '&Push Changes'
 commit.push.changes.tooltip:
     text: When this option is enabled, changes are pushed to the server after commit.
+commit.sign.off:
+    text: Si_gn-off commit
+commit.sign.off.tooltip:
+    text: 'Adds the following line at the end of the commit message: Signed-off by: {0}'
 common.current.branch:
     text: 'Current Branch:'
 common.current.branch.tooltip:
@@ -326,14 +578,23 @@ delete.action.name:
     text: Delete
 dialog.message.enter.the.name.of.new.branch:
     text: 'Enter the name of new branch:'
+dialog.message.update.branch:
+    text: |-
+        You are about to update {0} from {1}.
+
+        Choose ''Merge'' if you want to create a merge commit, ''Rebase'' if you want to rebase onto {1}.
 dialog.title.checkout.new.branch.from.0:
     text: Checkout New Branch From {0}
 dialog.title.reset:
     text: Git Reset
+dialog.title.update.branch:
+    text: Update {0}
 diff.find.error:
     text: 'Finding revision for diff: {0}'
 error.commit.cant.collect.partial.changes:
     text: Cannot collect partial changes to commit
+error.commit.cant.commit.with.unmerged.paths:
+    text: Committing is not possible because you have unmerged files.
 error.commit.cant.create.message.file:
     text: Creation of commit message file failed
 error.dialog.title:
@@ -410,20 +671,30 @@ general.error:
     text: Git error
 getting.history:
     text: Getting history for {0}
+git.add.to.exclude.file.action.description:
+    text: Add entries to .git/info/exclude
+git.add.to.exclude.file.action.text:
+    text: .git/info/exclude
+git.branches.popup.search.field.actions.empty.text:
+    text: '{0,choice,1# and|2#,} actions'
+git.branches.popup.search.field.empty.text:
+    text: Search for branches{0}{1}
+git.branches.popup.search.field.repositories.empty.text:
+    text: '{0,choice,1# and|2#,} repositories'
 git.commit.amend.specific.commit.error.message:
     text: Failed to amend the commit
 git.commit.amend.specific.commit.merge.conflict.create.anyway.text:
-    text: "Create an “amend!” commit"
+    text: Create an “amend!” commit
 git.commit.amend.specific.commit.merge.conflict.error.message:
-    text: "Cannot amend commit due to conflicts. You can create an “amend!” commit and resolve conflicts manually during interactive rebase."
+    text: Cannot amend commit due to conflicts. You can create an “amend!” commit and resolve conflicts manually during interactive rebase.
 git.commit.amend.specific.commit.not.found.error.message:
     text: Cannot find the commit in the current branch
 git.commit.amend.specific.commit.reset.failed.notification.title:
-    text: "Failed to create an “amend!” commit"
+    text: Failed to create an “amend!” commit
 git.commit.amend.specific.commit.reset.successful.notification.message:
-    text: "“amend!” commit created"
+    text: “amend!” commit created
 git.commit.amend.specific.git.version.not.supported.error.message:
-    text: "Amending a specific commit requires Git {0} or newer"
+    text: Amending a specific commit requires Git {0} or newer
 git.commit.message.empty:
     text: Please specify commit message
 git.commit.message.empty.title:
@@ -478,11 +749,14 @@ git.push.active.close:
 git.reset.failed.notification.title:
     text: Reset failed
 git.reset.hard.button:
-    text: "&Hard Reset"
+    text: '&Hard Reset'
 git.reset.operation:
     text: reset
 git.reset.partially.failed.notification.msg:
-    text: "Reset was successful for {0}\nbut failed for {1}:\n{2}"
+    text: |-
+        Reset was successful for {0}
+        but failed for {1}:
+        {2}
 git.reset.partially.failed.notification.title:
     text: Reset partially failed
 git.reset.successful.notification.message:
@@ -499,6 +773,10 @@ git.status.bar.widget.text.rebase:
     text: Rebasing {0}
 git.status.bar.widget.text.revert:
     text: Reverting in {0}
+git.status.bar.widget.tooltip.detached:
+    text: 'Git: Detached HEAD doesn''t point to any branch'
+git.status.bar.widget.tooltip.rebasing:
+    text: 'Git: Rebase in progress'
 git.unstash.clear.confirmation.message:
     text: Remove all stashes? This cannot be undone.
 git.unstash.clear.confirmation.title:
@@ -556,13 +834,13 @@ group.repository.context.menu.text:
 group.vcs.menu.text:
     text: _Git
 hook.did.not.run.failed.to.create.stdin.file:
-    text: "Hook ''{0}'' did not run: failed to create an stdin file"
+    text: 'Hook ''''{0}'''' did not run: failed to create an stdin file'
 in.memory.rebase.data.contains.empty.reword.message.for.entry:
-    text: "In-memory rebase data contains empty reword message for entry: {0}"
+    text: 'In-memory rebase data contains empty reword message for entry: {0}'
 in.memory.rebase.data.contains.entry.with.unsupported.action:
-    text: "In-memory rebase data contains entry with unsupported action: {0}"
+    text: 'In-memory rebase data contains entry with unsupported action: {0}'
 in.memory.rebase.data.contains.missing.reword.message.for.entry:
-    text: "In-memory rebase data contains missing reword message for entry: {0}"
+    text: 'In-memory rebase data contains missing reword message for entry: {0}'
 in.memory.rebase.fail.head.move:
     text: HEAD moved during the commit editing operation
 in.memory.rebase.failed.rebase.data:
@@ -599,18 +877,28 @@ initializing.title:
     text: Initializing repository…
 label.credential.store.key.http.password:
     text: Git HTTP
+local.changes.save.policy.shelve:
+    text: Shelve
+local.changes.save.policy.stash:
+    text: Stash
+local.changes.would.be.overwritten.by.merge:
+    text: Your local changes to the following files would be overwritten by merge.<br/>Please, commit your changes or stash them before you can merge.
 log.parser.exception.message.error.command.line:
-    text: "{0}\nCommand line: [{1}]"
+    text: |-
+        {0}
+        Command line: [{1}]
 log.parser.exception.message.error.parsing.line:
     text: Error while parsing line "{0}"
 login.dialog.label.login.to.url:
-    text: 'Log In to {0}'
+    text: Log In to {0}
 login.dialog.login.with.selected.provider:
-    text: 'Log In with {0}…'
+    text: Log In with {0}…
 login.dialog.prompt.enter.credentials:
     text: 'Enter credentials:'
 login.dialog.select.login.way.credentials:
     text: Enter credentials
+mention.in:
+    text: ' in {0}'
 merge.add.log.information:
     text: Add &log information
 merge.add.log.information.tooltip:
@@ -643,6 +931,8 @@ merge.no.fast.forward:
     text: No &fast forward
 merge.no.fast.forward.tooltip:
     text: Disable fast forward ("--no-ff" option)
+merge.operation.name:
+    text: merge
 merge.retrieving.branches:
     text: Retrieving unmerged branches
 merge.squash.commit:
@@ -663,20 +953,96 @@ merge.tool.column.theirs.status:
     text: Theirs
 merge.tool.column.yours.status:
     text: Yours
+merge.update.project.conflict.merge.description.label:
+    text: Merge conflicts detected. Resolve them before continuing update.
+merge.update.project.generic.error.title:
+    text: Cannot complete update
 merging.branch:
     text: Merging branch {0}
 merging.title:
     text: Merging changes to {0}
+notification.content.worktree.additional.config.copy.failed:
+    text: The IDE could not copy some additional configuration into the worktree at {0}.
+notification.content.worktree.additional.settings.failed:
+    text: The IDE could not apply some additional settings to the worktree at {0}.
+notification.content.worktree.config.copy.failed.files:
+    text: |-
+        The IDE could not copy {0} {0,choice,1#file|2#files}:
+        {1}
+notification.content.worktree.config.copy.failed.unexpected:
+    text: An unexpected error stopped the IDE from copying the project configuration into the worktree at {0}.
+notification.content.worktree.created:
+    text: The worktree for ''{0}'' is at {1}.
+notification.content.worktree.include.file.write.failed:
+    text: The IDE could not write the .worktreeinclude file at {0}. See the IDE log for details.
+notification.content.worktree.open.project.failed:
+    text: The IDE could not open the project at {0}.
+notification.content.worktree.setup.script.failed:
+    text: The setup script {0} failed. See the IDE log for details.
+notification.content.worktree.trust.failed:
+    text: The IDE could not mark the worktree at {0} as trusted.
 notification.ignore.file.generation.error.text.files.progress.title:
     text: Could not generate .gitignore file
+notification.title.couldn.t.reset.merge:
+    text: Failed to abort the merge operation
+notification.title.error.merging:
+    text: Merge Error
 notification.title.fetch.failure:
     text: Fetch failed
 notification.title.fetch.success:
     text: Fetch successful
+notification.title.worktree.additional.config.copy.failed:
+    text: Additional config copy failed
+notification.title.worktree.additional.settings.failed:
+    text: Additional worktree settings failed
+notification.title.worktree.config.copy.failed:
+    text: Config copy failed
+notification.title.worktree.created:
+    text: Worktree created
+notification.title.worktree.creation.failed:
+    text: Worktree creation failed
+notification.title.worktree.include.file.write.failed:
+    text: Could not update .worktreeinclude
+notification.title.worktree.open.project.failed:
+    text: Could not open the worktree project
+notification.title.worktree.setup.script.failed:
+    text: Setup script failed
+notification.title.worktree.trust.failed:
+    text: Could not mark the worktree as trusted
+open.in.browser.error:
+    text: Cannot open in browser
+open.in.browser.getting.revision:
+    text: Getting Last File Revision
+open.in.browser.getting.revision.error:
+    text: Cannot retrieve latest revision for file
+operation.action.message:
+    text: Multiple Git roots have unfinished {0} process, please select root to perform action on.
 paths.affected.title:
     text: Paths affected in commit {0}
+progress.text.merging.repository:
+    text: Merging{0}…
+progress.text.worktree.copying.settings:
+    text: Copying project settings…
+progress.text.worktree.fetching.branch:
+    text: Fetching branch…
+progress.text.worktree.opening.project:
+    text: Opening project…
+progress.text.worktree.running.setup.script:
+    text: Running the setup script…
+progress.title.creating.worktree:
+    text: Creating worktree
+progress.title.deleting.worktree:
+    text: Deleting worktree…
+progress.title.deleting.worktrees:
+    text: Deleting worktrees
+progress.title.locking.worktree:
+    text: Locking worktree…
 progress.title.moving.files:
     text: Moving files…
+progress.title.pruning.worktrees:
+    text: Pruning worktrees…
+progress.title.unlocking.worktree:
+    text: Unlocking worktree…
 pull.action.name:
     text: Pull
 pull.button:
@@ -771,6 +1137,30 @@ push.branches.tooltip:
     text: Select branches to push
 push.button:
     text: Push
+push.failed.error.message:
+    text: 'Push failed: {0}'
+push.force.hash.dialog.description:
+    text: Push will be rejected if remote branch does not point to the expected commit.
+push.force.hash.dialog.invalid.hash:
+    text: Value ''{0}'' is not a commit hash
+push.force.hash.dialog.title:
+    text: Force Push with Expected Commit
+push.force.type.force:
+    text: _Force Push
+push.force.type.force.description:
+    text: Runs git push --force. Overwrites the remote branch, even if it contains commits you don't have.
+push.force.type.force.with.lease:
+    text: Force Push (with _Lease)
+push.force.type.force.with.lease.description:
+    text: Runs git push --force-with-lease. Rejected if the remote branch is not where your last fetch saw it.
+push.force.type.force.with.lease.hash:
+    text: Force Push (with Lease, _Hash)…
+push.force.type.force.with.lease.hash.description:
+    text: Runs git push --force-with-lease=<branch>:<commit>. Asks for the commit the remote branch must point to.
+push.force.type.force.with.lease.if.includes:
+    text: Force Push (with Lease, If _Includes)
+push.force.type.force.with.lease.if.includes.description:
+    text: Runs git push --force-with-lease --force-if-includes. Also rejected if fetched remote commits were not integrated into your branch.
 push.force.update:
     text: '&Force update'
 push.force.update.tooltip:
@@ -906,11 +1296,11 @@ rebase.invalid.from:
 rebase.invalid.onto:
     text: '"Onto" reference expression is invalid.'
 rebase.log.multiple.commit.editing.action.specific.commit.root.or.merge:
-    text: "Commit {0} has {1} parents"
+    text: Commit {0} has {1} parents
 rebase.log.reword.action.notification.undo.not.allowed.repository.changed.message:
     text: Repository has already been changed
 rebase.log.undo.impossible.pushed.to.protected.branch.notification.text:
-    text: "Commits from current branch have already been pushed to protected branch {0}"
+    text: Commits from current branch have already been pushed to protected branch {0}
 rebase.merge.strategy:
     text: 'Merge &Strategy:'
 rebase.merge.strategy.tooltip:
@@ -919,6 +1309,10 @@ rebase.no.merge:
     text: '&Do not use merge strategies'
 rebase.no.merge.tooltip:
     text: If selected, no merge strategies will be applied during the rebase.
+rebase.notification.action.view.shelf.text:
+    text: View Shelf…
+rebase.notification.action.view.stash.text:
+    text: View Stash…
 rebase.onto:
     text: '&Onto:'
 rebase.onto.tooltip:
@@ -985,6 +1379,12 @@ rebase.validate.from:
     text: Va&lidate
 rebase.validate.from.tooltip:
     text: Validate "from" reference
+rebasing.merge.commits.button.cancel:
+    text: Cancel
+rebasing.merge.commits.button.merge:
+    text: Merge
+rebasing.merge.commits.button.rebase:
+    text: Rebase
 refspec.add.all.branches:
     text: Add A&ll Branches
 refspec.add.all.branches.tooltip:
@@ -1065,6 +1465,10 @@ resetting.title:
     text: Resetting HEAD…
 revert.action.name:
     text: '&Revert'
+revert.operation.applied:
+    text: reverted
+revert.operation.name:
+    text: revert
 revert.reverting:
     text: Reverting files…
 revert.reverting.mulitple:
@@ -1075,6 +1479,10 @@ root.tracker.message:
     text: <p>Some configured Git VCS roots are not under Git or have Git repositories in subdirectories without a configured VCS root. <a href="">Configure.</a></p>
 root.tracker.message.title:
     text: Invalid Git Roots
+save.notification.failed.shelf.text:
+    text: 'Could not shelve local uncommitted changes:'
+save.notification.failed.stash.text:
+    text: 'Could not stash local uncommitted changes:'
 select.branch.to.checkout:
     text: Select branch to checkout
 settings.auto.update.on.push.rejected:
@@ -1085,10 +1493,64 @@ settings.crlf:
     text: Warn if CRLF line separators are about to be committed
 settings.detached.head:
     text: Warn when committing in detached HEAD or during rebase
+settings.force.push.type.requires.git:
+    text: '{0} (requires Git {1})'
+settings.force.push.types:
+    text: 'Force push actions:'
+settings.force.push.types.default:
+    text: Default
 settings.protected.branched:
     text: 'Protected branches:'
 settings.update.method:
     text: 'Update method:'
+share.action.remote.is.on.host:
+    text: 'Remote is already on {0}:'
+share.action.remotes.are.on.host:
+    text: 'Following remotes are already on {0}:'
+share.anyway.button:
+    text: Share Anyway
+share.error.cannot.find.git.repo:
+    text: Can't find Git repository
+share.error.cannot.finish:
+    text: Can''t finish {0} sharing process
+share.error.created.project:
+    text: Successfully created project
+share.error.failed.to.create.repo:
+    text: Failed to create repository
+share.error.init.commit.failed:
+    text: on {0}, but initial commit failed:<br/>
+share.error.project.is.on.host:
+    text: Project Is Already on {0}
+share.error.push.failed:
+    text: on {0}, but initial push failed:<br/>{1}
+share.error.push.no.current.branch:
+    text: 'on {0}, but initial push failed: no current branch'
+share.error.unknown:
+    text: Unknown error
+share.error.unknownHost:
+    text: 'Unknown host: {0}'
+share.process:
+    text: Sharing project on {0}…
+share.process.adding.files:
+    text: Adding files to git…
+share.process.adding.gh.as.remote.host:
+    text: Adding {0} as a remote host…
+share.process.creating.git.repository:
+    text: Creating empty git repository…
+share.process.creating.repository:
+    text: Creating {0} repository…
+share.process.empty.project.created:
+    text: Successfully created empty repository on {0}
+share.process.performing.commit:
+    text: Performing commit…
+share.process.pushing.to.host.master:
+    text: Pushing to {0} {1}…
+share.process.retrieving.username:
+    text: Retrieving username…
+share.process.successfully.shared:
+    text: Successfully shared project on {0}
+share.untracked.files.dialog.title:
+    text: Add Files For Initial Commit
 show.all.paths.affected.action.name:
     text: Show All Affected Paths
 ssh.ask.passphrase.title:
@@ -1127,8 +1589,23 @@ stash.message.tooltip:
     text: Enter stash message here
 stash.title:
     text: Stash
+stashing.progress.title:
+    text: Stashing changes…
 stashing.title:
     text: Stashing Changes…
+status.exception.message.format.message.xstatus.ystatus.line.output:
+    text: |-
+        {0} xStatus=[{1}], yStatus=[{2}], line=[{3}]
+        output:
+        {4}
+status.exception.message.line.is.too.short:
+    text: The line is too short
+status.exception.message.missing.path:
+    text: Missing the original path
+status.exception.message.unexpected:
+    text: Unexpected symbol as status
+status.exception.message.unexpected.status:
+    text: 'Unexpected symbol as status: ''''{0}'''''
 tag.button:
     text: Create Tag
 tag.commit.label:
@@ -1175,6 +1652,28 @@ task.queue.title:
     text: Git Operations
 task.rebasing.title:
     text: Rebasing…
+toolwindow.working.trees.submodule.relink.warning:
+    text: Submodule — the worktree is a standalone checkout and is not linked back into the parent repository in place of the original submodule directory.
+toolwindow.working.trees.tab.detached.working.tree.branch.text:
+    text: <detached>
+toolwindow.working.trees.tab.empty.text:
+    text: No linked worktrees
+toolwindow.working.trees.tab.empty.text.create.working.tree:
+    text: Create worktree…
+toolwindow.working.trees.tab.empty.what.git.worktree:
+    text: What is a Git worktree
+toolwindow.working.trees.tab.name:
+    text: Worktrees
+toolwindow.working.trees.worktree.kind.linked:
+    text: Linked worktree
+toolwindow.working.trees.worktree.kind.main:
+    text: Main worktree
+toolwindow.working.trees.worktree.kind.submodule.hint:
+    text: Submodule
+toolwindow.working.trees.worktree.status.locked:
+    text: Locked
+toolwindow.working.trees.worktree.status.prunable:
+    text: Prunable
 unindexed.files.changlelist.name:
     text: Unindexed Files
 unstash.branch.label:
@@ -1339,573 +1838,97 @@ vfs.listener.delete.single.title:
     text: Delete File from Git
 vfs.listener.delete.title:
     text: Delete Files from Git
-local.changes.save.policy.stash:
-    text: Stash
-local.changes.save.policy.shelve:
-    text: Shelve
-push.failed.error.message:
-    text: 'Push failed: {0}'
-notification.title.worktree.creation.failed:
-    text: Worktree creation failed
-notification.title.worktree.include.file.write.failed:
-    text: Could not update .worktreeinclude
-notification.content.worktree.include.file.write.failed:
-    text: The IDE could not write the .worktreeinclude file at {0}. See the IDE log for details.
-notification.title.worktree.config.copy.failed:
-    text: Config copy failed
-notification.content.worktree.config.copy.failed.files:
-    text: "The IDE could not copy {0} {0,choice,1#file|2#files}:\n{1}"
-notification.content.worktree.config.copy.failed.unexpected:
-    text: An unexpected error stopped the IDE from copying the project configuration into the worktree at {0}.
-notification.title.worktree.additional.config.copy.failed:
-    text: Additional config copy failed
-notification.content.worktree.additional.config.copy.failed:
-    text: The IDE could not copy some additional configuration into the worktree at {0}.
-notification.title.worktree.additional.settings.failed:
-    text: Additional worktree settings failed
-notification.content.worktree.additional.settings.failed:
-    text: The IDE could not apply some additional settings to the worktree at {0}.
-notification.title.worktree.trust.failed:
-    text: Could not mark the worktree as trusted
-notification.content.worktree.trust.failed:
-    text: The IDE could not mark the worktree at {0} as trusted.
-notification.title.worktree.setup.script.failed:
-    text: Setup script failed
-notification.content.worktree.setup.script.failed:
-    text: The setup script {0} failed. See the IDE log for details.
-notification.title.worktree.created:
-    text: Worktree created
-notification.content.worktree.created:
-    text: The worktree for ''{0}'' is at {1}.
-notification.title.worktree.open.project.failed:
-    text: Could not open the worktree project
-notification.content.worktree.open.project.failed:
-    text: The IDE could not open the project at {0}.
+warning.your.local.changes.would.be.overwritten.by:
+    text: |-
+        Your local changes will be overwritten by {0}.
+        Commit, {1}, or revert them to proceed.
 working.tree.dialog.branch.already.checked.out.confirm.create.anyway:
     text: Create Anyway
-progress.title.creating.worktree:
-    text: Creating worktree
-progress.text.worktree.copying.settings:
-    text: Copying project settings…
-progress.text.worktree.running.setup.script:
-    text: Running the setup script…
-progress.text.worktree.opening.project:
-    text: Opening project…
-Git.WorkingTrees.delete.current.worktree.checkbox:
-    text: Delete the worktree
-Git.WorkingTrees.delete.current.worktree.project.will.be.closed:
-    text: The project will be closed
-Git.WorkingTrees.delete.worktree.success.message:
-    text: Deleted worktree `{0}`
-Git.WorkingTrees.delete.worktrees.failure.notification.title:
-    text: Worktree deletion failed
-Git.WorkingTrees.open.directory.not.found:
-    text: Worktree directory `{0}` no longer exists
-progress.title.deleting.worktree:
-    text: Deleting worktree…
-progress.title.deleting.worktrees:
-    text: Deleting worktrees
-Git.WorkingTrees.dialog.delete.worktree.title:
-    text: Delete Worktree
-Git.WorkingTrees.delete.worktrees.worktree.opened.close.or.cancel:
-    text: "Worktree {0} is currently opened in {1}.\nDo you want to close it first?"
-Git.WorkingTrees.delete.worktrees.button.close.delete:
-    text: Close and Delete
-Git.WorkingTrees.delete.worktrees.button.do.not.delete:
-    text: Do Not Delete
-Git.WorkingTrees.delete.worktrees.success.message:
-    text: "Deleted {0} {0,choice,1#worktree|2#worktrees}"
-Git.WorkingTrees.dialog.inuse.title:
-    text: Worktree Deletion Failed
-Git.WorkingTrees.dialog.inuse.message:
-    text: Could not delete “{0}”. Please close all processes that may be locking files in this directory, then try again.
-Git.WorkingTrees.dialog.inuse.button.try.again:
-    text: Try Again
-progress.title.pruning.worktrees:
-    text: Pruning worktrees…
-Git.WorkingTrees.prune.worktrees.failure.notification.title:
-    text: Failed to prune worktrees
-Git.WorkingTrees.prune.worktree.success.message:
-    text: Successfully pruned worktrees
-progress.title.locking.worktree:
-    text: Locking worktree…
-Git.WorkingTrees.lock.worktree.failure.notification.title:
-    text: Failed to lock worktree
-Git.WorkingTrees.lock.worktree.success.message:
-    text: Successfully locked worktree `{0}`
-progress.title.unlocking.worktree:
-    text: Unlocking worktree…
-Git.WorkingTrees.unlock.worktree.failure.notification.title:
-    text: Failed to unlock worktree
-Git.WorkingTrees.unlock.worktree.success.message:
-    text: Successfully unlocked worktree `{0}`
-working.tree.dialog.worktree.include.header.comment:
-    text: "# The IDE fills the .worktreeinclude file with a suggestion. Review each line and edit it."
-working.tree.dialog.worktree.include.idea.settings.comment:
-    text: "# Local IDE project settings."
-working.tree.dialog.worktree.include.close.comment:
-    text: "# Close this file to return to the New Worktree dialog."
-working.tree.dialog.title:
-    text: New Worktree
+working.tree.dialog.branch.validation.already.checked.out.in.working.tree:
+    text: Selected branch is already checked out in another worktree
+working.tree.dialog.branch.validation.already.exists:
+    text: Local branch {0} already exists
+working.tree.dialog.branch.validation.default.exists:
+    text: Local branch {0} already exists, provide explicit name for the branch in the worktree
+working.tree.dialog.branch.validation.provide.explicit.local.branch.name:
+    text: A name for the branch in the worktree must be provided explicitly
 working.tree.dialog.button.ok:
     text: Create and Open Worktree
 working.tree.dialog.button.ok.create.only:
     text: Create Worktree
-working.tree.dialog.submodule.info:
-    text: This repository is a Git submodule. The new worktree will not replace the submodule in the parent repository.
-working.tree.dialog.label.repository:
-    text: "Repository:"
-working.tree.dialog.label.existing.branch:
-    text: "From branch:"
+working.tree.dialog.button.worktree.include.add.idea.settings:
+    text: Add Idea Settings
+working.tree.dialog.button.worktree.include.create:
+    text: Create
+working.tree.dialog.button.worktree.include.edit:
+    text: Edit
+working.tree.dialog.category.summary:
+    text: '{0} of {1} settings on'
 working.tree.dialog.checkbox.new.branch:
-    text: "New branch:"
-working.tree.dialog.label.name:
-    text: "Project name:"
-working.tree.dialog.label.location:
-    text: "Location:"
-working.tree.dialog.label.location.file.chooser.title:
-    text: Worktree Location
-working.tree.dialog.branch.validation.already.checked.out.in.working.tree:
-    text: Selected branch is already checked out in another worktree
-working.tree.dialog.location.validation.select.branch:
-    text: Select a branch to create the worktree
-working.tree.dialog.branch.validation.provide.explicit.local.branch.name:
-    text: A name for the branch in the worktree must be provided explicitly
-working.tree.dialog.branch.validation.default.exists:
-    text: Local branch {0} already exists, provide explicit name for the branch in the worktree
-working.tree.dialog.branch.validation.already.exists:
-    text: Local branch {0} already exists
-working.tree.dialog.name.validation.invalid.format:
-    text: Name should contain only letters, digits, spaces, '_', '-', '.' characters
-working.tree.dialog.location.validation.progress:
-    text: Checking Worktree Path…
-working.tree.dialog.label.location.comment:
-    text: "The worktree will be created in: {0}"
+    text: 'New branch:'
+working.tree.dialog.checkbox.setup.script:
+    text: Run setup script
+working.tree.dialog.checkbox.worktree.include:
+    text: Copy files listed in .worktreeinclude
 working.tree.dialog.existing.branch.combo.box.empty.text:
     text: Select branch
+working.tree.dialog.group.copy.project.config:
+    text: Copy local project setup
+working.tree.dialog.label.existing.branch:
+    text: 'From branch:'
+working.tree.dialog.label.location:
+    text: 'Location:'
+working.tree.dialog.label.location.comment:
+    text: 'The worktree will be created in: {0}'
+working.tree.dialog.label.location.file.chooser.title:
+    text: Worktree Location
+working.tree.dialog.label.name:
+    text: 'Project name:'
+working.tree.dialog.label.repository:
+    text: 'Repository:'
+working.tree.dialog.label.setup.script:
+    text: 'Script:'
+working.tree.dialog.label.setup.script.file.chooser.title:
+    text: Setup Script
 working.tree.dialog.location.validation.empty:
     text: Provide a location for the worktree
 working.tree.dialog.location.validation.invalid.path:
     text: Invalid directory path
-working.tree.dialog.location.validation.is.not.empty:
-    text: "''{0}'' is not empty"
 working.tree.dialog.location.validation.is.a.file:
-    text: "''{0}'' is a file"
-working.tree.dialog.location.validation.not.writable:
-    text: "''{0}'' is not writable"
+    text: '''''{0}'''' is a file'
+working.tree.dialog.location.validation.is.not.empty:
+    text: '''''{0}'''' is not empty'
 working.tree.dialog.location.validation.not.a.directory:
-    text: "''{0}'' is not a directory"
-working.tree.dialog.group.copy.project.config:
-    text: Copy local project setup
-working.tree.dialog.checkbox.worktree.include:
-    text: Copy files listed in .worktreeinclude
-working.tree.dialog.worktree.include.comment:
-    text: List one file pattern per line, using .gitignore syntax.
-working.tree.dialog.button.worktree.include.create:
-    text: Create
-working.tree.dialog.button.worktree.include.add.idea.settings:
-    text: Add Idea Settings
-working.tree.dialog.button.worktree.include.edit:
-    text: Edit
-working.tree.dialog.category.summary:
-    text: "{0} of {1} settings on"
-working.tree.dialog.worktree.include.checking.idea.config:
-    text: Checking Project Settings…
-working.tree.dialog.checkbox.setup.script:
-    text: Run setup script
-working.tree.dialog.label.setup.script:
-    text: "Script:"
-working.tree.dialog.label.setup.script.file.chooser.title:
-    text: Setup Script
+    text: '''''{0}'''' is not a directory'
+working.tree.dialog.location.validation.not.writable:
+    text: '''''{0}'''' is not writable'
+working.tree.dialog.location.validation.progress:
+    text: Checking Worktree Path…
+working.tree.dialog.location.validation.select.branch:
+    text: Select a branch to create the worktree
+working.tree.dialog.name.validation.invalid.format:
+    text: Name should contain only letters, digits, spaces, '_', '-', '.' characters
+working.tree.dialog.quick.create.open.existing:
+    text: Open Existing Worktree
 working.tree.dialog.setup.script.comment:
     text: The IDE runs the script once, with the new worktree path as the argument, before it opens the project. The worktree stays even if the script fails.
 working.tree.dialog.setup.script.validation.empty:
     text: Provide a path to the setup script
-working.tree.dialog.setup.script.validation.not.absolute:
-    text: Provide an absolute path to the setup script
 working.tree.dialog.setup.script.validation.not.a.file:
     text: The setup script does not exist
-action.Git.CreateNewWorkingTree.text:
-    text: New Worktree…
-action.Git.CreateNewWorkingTree.description:
-    text: Create a new Git worktree from the current repository
-action.Git.CreateNewWorkingTree.from.branch.text:
-    text: New Worktree from ''{0}''…
-action.Git.CreateNewWorkingTree.from.tag.description:
-    text: Create a new Git worktree from the ''{0}'' tag of the current repository
-action.Git.CreateNewWorkingTree.from.branch.description:
-    text: Create a new Git worktree from the ''{0}'' branch of the current repository
-action.open.worktree.for.a.branch.text:
-    text: Open Worktree…
-action.open.worktree.for.a.branch.choose.title:
-    text: Choose Worktree to Open
-toolwindow.working.trees.worktree.kind.submodule.hint:
-    text: Submodule
-toolwindow.working.trees.tab.detached.working.tree.branch.text:
-    text: <detached>
-toolwindow.working.trees.worktree.kind.main:
-    text: Main worktree
-toolwindow.working.trees.worktree.kind.linked:
-    text: Linked worktree
-toolwindow.working.trees.worktree.status.locked:
-    text: Locked
-toolwindow.working.trees.worktree.status.prunable:
-    text: Prunable
-toolwindow.working.trees.submodule.relink.warning:
-    text: Submodule — the worktree is a standalone checkout and is not linked back into the parent repository in place of the original submodule directory.
-toolwindow.working.trees.tab.name:
-    text: Worktrees
-toolwindow.working.trees.tab.empty.text:
-    text: No linked worktrees
-toolwindow.working.trees.tab.empty.text.create.working.tree:
-    text: Create worktree…
-toolwindow.working.trees.tab.empty.what.git.worktree:
-    text: What is a Git worktree
-action.Git.WorkingTrees.Unlock.text:
-    text: Unlock
-action.Git.WorkingTrees.Lock.text:
-    text: Lock
-Git.WorkingTrees.dialog.prune.worktree.message:
-    text: "Remove Git records for missing worktrees: `{0}`?"
-Git.WorkingTrees.dialog.prune.worktree.title:
-    text: Prune Worktrees
-Git.WorkingTrees.dialog.prune.worktree.yes.option:
-    text: Prune Worktrees
-Git.WorkingTrees.dialog.delete.worktree.message:
-    text: Delete worktree at `{0}`?
-Git.WorkingTrees.dialog.delete.worktree.yes.option:
-    text: Delete Worktree
-Git.WorkingTrees.dialog.delete.worktrees.message:
-    text: Are you sure you want to delete {0} selected worktrees?
-Git.WorkingTrees.dialog.delete.worktrees.title:
-    text: Delete Worktrees
-Git.WorkingTrees.dialog.delete.worktrees.yes.option:
-    text: Delete Worktrees
-progress.text.worktree.fetching.branch:
-    text: Fetching branch…
-status.exception.message.line.is.too.short:
-    text: The line is too short
-status.exception.message.unexpected:
-    text: Unexpected symbol as status
-status.exception.message.missing.path:
-    text: Missing the original path
-status.exception.message.format.message.xstatus.ystatus.line.output:
-    text: "{0} xStatus=[{1}], yStatus=[{2}], line=[{3}]\noutput:\n{4}"
-status.exception.message.unexpected.status:
-    text: "Unexpected symbol as status: ''{0}''"
-branch.ui.handler.checkout.branch.in.other.worktree.title:
-    text: Worktree Conflict
-working.tree.dialog.quick.create.open.existing:
-    text: Open Existing Worktree
-branch.ui.handler.checkout.branch.in.other.worktree.message.with.path:
-    text: "Branch ''{0}'' is already checked out in a worktree at:\n{1}"
-branch.ui.handler.checkout.branch.in.other.worktree.message:
-    text: Branch ''{0}'' is already checked out in another worktree.
-branch.ui.handler.rollback:
-    text: Rollback
-branch.ui.handler.do.not.rollback:
-    text: Don't Rollback
-apply.changes.resolving.conflicts.progress.title:
-    text: Resolving conflicts…
-branch.ui.handler.merge.notification.description:
-    text: The following files have unresolved conflicts. You need to resolve them before {0}.
-branch.ui.handler.merge.error.notification.title:
-    text: Unresolved files remain.
-branch.ui.handler.you.have.to.resolve.all.conflicts.before.operation.name:
-    text: You need to resolve all merge conflicts before {0}.<br/>{1}
-branch.ui.handler.delete.remote.branches:
-    text: "Delete Remote {0,choice,1#Branch|2#Branches}"
-branch.ui.handler.delete.remote.branches.question:
-    text: "Delete remote {0,choice,1#branch|2#branches} {1}?"
-branch.ui.handler.delete.all:
-    text: Delete All
-branch.ui.handler.delete.tracking.local.branch.as.well:
-    text: Delete tracking local branch {0} as well
-branch.ui.handler.delete.tracking.local.branches:
-    text: "Delete tracking local branches:"
-branch.ui.handler.checkout.branch.in.other.worktree.checkout.anyway:
-    text: Checkout Anyway
-branch.ui.handler.can.not.operation.name.because.of.unmerged.files:
-    text: Cannot {0} because of unmerged files
-branch.ui.handler.unmerged.files.error.notification.text:
-    text: You need to resolve all merge conflicts before {0}.<br/>After resolving conflicts do not forget to commit your files to the current branch before switching to another branch.
-activity.name.checkout:
-    text: Git checkout
-checkout.operation.revision.not.found:
-    text: "Revision not found{0,choice,0#|1# in {1}}"
-checkout.operation.in:
-    text: "{0}{1,choice,0#|1# in {2}}"
-checkout.operation.could.not.checkout.error:
-    text: Could not checkout {0}
-checkout.operation.name:
-    text: checkout
-checkout.operation.force.checkout:
-    text: "&Force Checkout"
-checkout.operation.previous.branch:
-    text: previous branch
-checkout.operation.you.may.rollback.not.to.let.branches.diverge:
-    text: You may rollback (checkout back to {0}) not to let branches diverge.
-checkout.operation.however.checkout.has.succeeded.for.the.following:
-    text: "However, checkout has succeeded for the following {0,choice,1#repository|2#repositories}:"
-checkout.operation.errors.during.checkout:
-    text: "Errors during checkout:"
-checkout.operation.errors.during.deleting:
-    text: "Errors during deleting {0}:"
-checkout.operation.error.during.rollback:
-    text: Error during rollback
-checkout.operation.could.not.checkout.error.title:
-    text: Could not checkout {0}
-checkout.operation.checked.out:
-    text: Checked out {0}
-checkout.operation.checked.out.new.branch.from:
-    text: Checked out new branch {0} from {1}
-action.not.possible.in.fresh.repo.generic:
-    text: Action
-branches.create.new.branch.dialog.title:
-    text: Create New Branch
-branches.updating.process:
-    text: Updating branches…
-branches.update.failed:
-    text: Update failed
-branches.fetch.finished:
-    text: Fetched {0} targets
-branches.update.other.worktree.finished:
-    text: "Updated {0} {0,choice,1#branch|2#branches} checked out in other worktrees"
-branches.update.other.worktree.failed:
-    text: Could not update branch ''{0}'' in the worktree at {1}
-action.Git.Show.WorkingTrees.text:
-    text: Worktrees…
-action.Git.Show.WorkingTrees.description:
-    text: Show worktrees in a tool window
-action.Git.WorkingTrees.Remove.text:
-    text: Delete…
-action.Git.WorkingTrees.Remove.description:
-    text: Delete worktree…
-action.Git.WorkingTrees.Open.text:
-    text: Open Worktree
-action.Git.WorkingTrees.Open.description:
-    text: Open the worktree as a project
-action.Git.WorkingTrees.Refresh.text:
-    text: Refresh
-action.Git.WorkingTrees.Refresh.description:
-    text: Refresh the list of worktrees
-action.Git.WorkingTrees.Prune.text:
-    text: Prune
-action.Git.WorkingTrees.Prune.description:
-    text: Remove Git records for worktrees whose directories no longer exist
-action.Git.WorkingTrees.ToggleLock.text:
-    text: Lock
-action.Git.WorkingTrees.OpenReview.text:
-    text: Open Review
-action.Git.WorkingTrees.OpenReview.description:
-    text: Open the review for this branch
-clone.dialog.shallow.clone:
-    text: Shallow clone with a history truncated to
-clone.dialog.shallow.clone.depth:
-    text: commits
-clone.dialog.error.destination.not.exist:
-    text: Clone Failed. Destination doesn't exist
-clone.dialog.error.unable.to.find.destination.directory:
-    text: Unable to find destination directory
-open.in.browser.error:
-    text: Cannot open in browser
-open.in.browser.getting.revision:
-    text: Getting Last File Revision
-open.in.browser.getting.revision.error:
-    text: Cannot retrieve latest revision for file
-share.anyway.button:
-    text: Share Anyway
-share.action.remote.is.on.host:
-    text: "Remote is already on {0}:"
-share.action.remotes.are.on.host:
-    text: "Following remotes are already on {0}:"
-share.process:
-    text: Sharing project on {0}…
-share.process.creating.git.repository:
-    text: Creating empty git repository…
-share.process.adding.files:
-    text: Adding files to git…
-share.process.performing.commit:
-    text: Performing commit…
-share.process.retrieving.username:
-    text: Retrieving username…
-share.process.creating.repository:
-    text: Creating {0} repository…
-share.process.adding.gh.as.remote.host:
-    text: Adding {0} as a remote host…
-share.process.pushing.to.host.master:
-    text: Pushing to {0} {1}…
-share.process.empty.project.created:
-    text: Successfully created empty repository on {0}
-share.process.successfully.shared:
-    text: Successfully shared project on {0}
-share.error.project.is.on.host:
-    text: Project Is Already on {0}
-share.error.cannot.finish:
-    text: Can''t finish {0} sharing process
-share.error.cannot.find.git.repo:
-    text: Can't find Git repository
-share.error.failed.to.create.repo:
-    text: Failed to create repository
-share.error.created.project:
-    text: Successfully created project
-share.error.init.commit.failed:
-    text: "on {0}, but initial commit failed:<br/>"
-share.error.push.failed:
-    text: "on {0}, but initial push failed:<br/>{1}"
-share.error.push.no.current.branch:
-    text: "on {0}, but initial push failed: no current branch"
-share.error.unknownHost:
-    text: "Unknown host: {0}"
-share.error.unknown:
-    text: Unknown error
-share.untracked.files.dialog.title:
-    text: Add Files For Initial Commit
-dialog.title.update.branch:
-    text: Update {0}
-dialog.message.update.branch:
-    text: "You are about to update {0} from {1}.\n\nChoose ''Merge'' if you want to create a merge commit, ''Rebase'' if you want to rebase onto {1}."
-rebasing.merge.commits.button.merge:
-    text: Merge
-rebasing.merge.commits.button.rebase:
-    text: Rebase
-rebasing.merge.commits.button.cancel:
-    text: Cancel
-git.status.bar.widget.tooltip.detached:
-    text: "Git: Detached HEAD doesn't point to any branch"
-git.status.bar.widget.tooltip.rebasing:
-    text: "Git: Rebase in progress"
-branch.direction.panel.branch.label:
-    text: "Branch:"
-branch.direction.panel.save.button:
-    text: Save
-branch.direction.panel.base.repo.label:
-    text: "Base repository:"
-branch.direction.panel.head.repo.label:
-    text: "Head repository:"
-branch.direction.panel.select.link:
-    text: Select…
-branch.direction.panel.warning.push:
-    text: "There is no remote branch for ''{0}''.\nNew remote branch will be created on ''{1}''."
-branch.direction.panel.warning.not.synced:
-    text: "Local branch is not in sync with remote.\n''{0}'' branch will be synced with ''{1}''."
-push.force.type.force:
-    text: _Force Push
-push.force.type.force.with.lease:
-    text: Force Push (with _Lease)
-push.force.type.force.with.lease.if.includes:
-    text: Force Push (with Lease, If _Includes)
-push.force.type.force.with.lease.hash:
-    text: Force Push (with Lease, _Hash)…
-push.force.hash.dialog.title:
-    text: Force Push with Expected Commit
-push.force.hash.dialog.description:
-    text: Push will be rejected if remote branch does not point to the expected commit.
-push.force.hash.dialog.invalid.hash:
-    text: Value ''{0}'' is not a commit hash
-settings.force.push.types:
-    text: 'Force push actions:'
-settings.force.push.types.default:
-    text: Default
-settings.force.push.type.requires.git:
-    text: '{0} (requires Git {1})'
-push.force.type.force.description:
-    text: 'Runs git push --force. Overwrites the remote branch, even if it contains commits you don''t have.'
-push.force.type.force.with.lease.description:
-    text: 'Runs git push --force-with-lease. Rejected if the remote branch is not where your last fetch saw it.'
-push.force.type.force.with.lease.if.includes.description:
-    text: 'Runs git push --force-with-lease --force-if-includes. Also rejected if fetched remote commits were not integrated into your branch.'
-push.force.type.force.with.lease.hash.description:
-    text: 'Runs git push --force-with-lease=<branch>:<commit>. Asks for the commit the remote branch must point to.'
-abort:
-    text: Abort
-abort.operation.progress.title:
-    text: Aborting {0} Process
-abort.operation.dialog.title:
-    text: Abort {0}
-abort.operation.dialog.msg:
-    text: Abort {0}{1}?
-abort.operation.failed:
-    text: '{0} abort failed'
-abort.operation.succeeded:
-    text: '{0} abort succeeded'
-abort.operation.merge.name:
-    text: merge
-abort.operation.cherry.pick.name:
-    text: cherry-pick
-abort.operation.revert.name:
-    text: revert
-abort.operation.indicator.text:
-    text: git {0} --abort{1}
-activity.name.abort.command:
-    text: Git abort {0}
-activity.name.revert:
-    text: Git revert
-apply.changes.operation.successful:
-    text: '{0} successful'
-apply.changes.nothing.to.do:
-    text: Nothing to {0}
-apply.changes.unresolved.conflicts.text:
-    text: There are unresolved conflicts in the working tree.
-apply.changes.unresolved.conflicts.notification.resolve.action.text:
-    text: Resolve…
-apply.changes.unresolved.conflicts.notification.abort.action.text:
-    text: Abort {0}
-apply.changes.applied.for.commits:
-    text: '{0} {1,number} {1,choice,1#commit|2#commits} from {2}'
-apply.changes.operation.canceled:
-    text: '{0} canceled'
-apply.changes.operation.failed:
-    text: '{0} failed'
-apply.changes.operation.performed.with.conflicts:
-    text: '{0} was performed with conflicts'
-apply.changes.operation.successful.for.commits:
-    text: 'However, {0} succeeded for the following {1,choice,1#commit|2#commits}:'
-apply.changes.restore.notification.description:
-    text: Local changes were saved before {0}
-apply.changes.restore.notification.title:
-    text: Restore local changes
-apply.changes.save.and.retry.operation:
-    text: '{0} Changes and Retry'
-apply.changes.skipped:
-    text: '{0} {1,choice,1#was|2#were} skipped, because all changes have already been {2}.'
-apply.changes.everything.applied:
-    text: All changes from {0} have already been {1}
-apply.conflict.dialog.description.label.text:
-    text: Conflicts during {0} of commit {1} made by {2}{3}
-operation.action.message:
-    text: Multiple Git roots have unfinished {0} process, please select root to perform action on.
-rebase.notification.action.view.shelf.text:
-    text: View Shelf…
-rebase.notification.action.view.stash.text:
-    text: View Stash…
-save.notification.failed.shelf.text:
-    text: 'Could not shelve local uncommitted changes:'
-save.notification.failed.stash.text:
-    text: 'Could not stash local uncommitted changes:'
-stashing.progress.title:
-    text: Stashing changes…
-revert.operation.name:
-    text: revert
-revert.operation.applied:
-    text: reverted
-cherry.pick.name:
-    text: cherry-pick
-warning.your.local.changes.would.be.overwritten.by:
-    text: "Your local changes will be overwritten by {0}.\nCommit, {1}, or revert them to proceed."
-mention.in:
-    text: " in {0}"
-progress.text.merging.repository:
-    text: "Merging{0}…"
-merge.update.project.generic.error.title:
-    text: Cannot complete update
-merge.update.project.conflict.merge.description.label:
-    text: Merge conflicts detected. Resolve them before continuing update.
-merge.operation.name:
-    text: merge
-notification.title.error.merging:
-    text: Merge Error
-notification.title.couldn.t.reset.merge:
-    text: Failed to abort the merge operation
-local.changes.would.be.overwritten.by.merge:
-    text: "Your local changes to the following files would be overwritten by merge.<br/>Please, commit your changes or stash them before you can merge."
+working.tree.dialog.setup.script.validation.not.absolute:
+    text: Provide an absolute path to the setup script
+working.tree.dialog.submodule.info:
+    text: This repository is a Git submodule. The new worktree will not replace the submodule in the parent repository.
+working.tree.dialog.title:
+    text: New Worktree
+working.tree.dialog.worktree.include.checking.idea.config:
+    text: Checking Project Settings…
+working.tree.dialog.worktree.include.close.comment:
+    text: '# Close this file to return to the New Worktree dialog.'
+working.tree.dialog.worktree.include.comment:
+    text: List one file pattern per line, using .gitignore syntax.
+working.tree.dialog.worktree.include.header.comment:
+    text: '# The IDE fills the .worktreeinclude file with a suggestion. Review each line and edit it.'
+working.tree.dialog.worktree.include.idea.settings.comment:
+    text: '# Local IDE project settings.'
