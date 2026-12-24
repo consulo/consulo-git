@@ -1893,3 +1893,19 @@ cherry.pick.name:
     text: cherry-pick
 warning.your.local.changes.would.be.overwritten.by:
     text: "Your local changes will be overwritten by {0}.\nCommit, {1}, or revert them to proceed."
+mention.in:
+    text: " in {0}"
+progress.text.merging.repository:
+    text: "Merging{0}…"
+merge.update.project.generic.error.title:
+    text: Cannot complete update
+merge.update.project.conflict.merge.description.label:
+    text: Merge conflicts detected. Resolve them before continuing update.
+merge.operation.name:
+    text: merge
+notification.title.error.merging:
+    text: Merge Error
+notification.title.couldn.t.reset.merge:
+    text: Failed to abort the merge operation
+local.changes.would.be.overwritten.by.merge:
+    text: "Your local changes to the following files would be overwritten by merge.<br/>Please, commit your changes or stash them before you can merge."

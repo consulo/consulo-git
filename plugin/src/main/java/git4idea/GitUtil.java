@@ -31,7 +31,11 @@ import consulo.util.interner.Interner;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import consulo.versionControlSystem.*;
+import consulo.versionControlSystem.AbstractVcs;
+import consulo.versionControlSystem.AbstractVcsHelper;
+import consulo.versionControlSystem.FilePath;
+import consulo.versionControlSystem.ProjectLevelVcsManager;
+import consulo.versionControlSystem.VcsException;
 import consulo.versionControlSystem.change.Change;
 import consulo.versionControlSystem.change.ChangeListManager;
 import consulo.versionControlSystem.change.ChangesUtil;
@@ -55,7 +59,11 @@ import consulo.virtualFileSystem.util.VirtualFileUtil;
 import git4idea.branch.GitBranchUtil;
 import git4idea.changes.GitChangeUtils;
 import git4idea.changes.GitCommittedChangeList;
-import git4idea.commands.*;
+import git4idea.commands.Git;
+import git4idea.commands.GitCommand;
+import git4idea.commands.GitCommandResult;
+import git4idea.commands.GitHandler;
+import git4idea.commands.GitSimpleHandler;
 import git4idea.config.GitConfigUtil;
 import git4idea.repo.GitBranchTrackInfo;
 import git4idea.repo.GitObjectFormat;
@@ -1169,21 +1177,23 @@ public class GitUtil {
     }
 
     @Nonnull
-    public static String mention(@Nonnull GitRepository repository) {
-        return getRepositoryManager(repository.getProject()).moreThanOneRoot() ? " in " + getShortRepositoryName(repository) : "";
+    public static LocalizeValue mention(@Nonnull GitRepository repository) {
+        return getRepositoryManager(repository.getProject()).moreThanOneRoot()
+            ? GitLocalize.mentionIn(getShortRepositoryName(repository))
+            : LocalizeValue.empty();
     }
 
     @Nonnull
-    public static String mention(@Nonnull Collection<GitRepository> repositories) {
+    public static LocalizeValue mention(@Nonnull Collection<GitRepository> repositories) {
         return mention(repositories, -1);
     }
 
     @Nonnull
-    public static String mention(@Nonnull Collection<GitRepository> repositories, int limit) {
+    public static LocalizeValue mention(@Nonnull Collection<GitRepository> repositories, int limit) {
         if (repositories.isEmpty()) {
-            return "";
+            return LocalizeValue.empty();
         }
-        return " in " + joinShortNames(repositories, limit);
+        return GitLocalize.mentionIn(joinShortNames(repositories, limit));
     }
 
     public static void updateRepositories(@Nonnull Collection<GitRepository> repositories) {

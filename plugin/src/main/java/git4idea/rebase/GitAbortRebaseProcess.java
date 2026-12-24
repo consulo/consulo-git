@@ -185,7 +185,7 @@ class GitAbortRebaseProcess {
                             if (res.success()) {
                                 String initialBranchPosition = myInitialCurrentBranches.get(repo);
                                 if (initialBranchPosition != null && !initialBranchPosition.equals(repo.getCurrentBranchName())) {
-                                    myIndicator.setText2("git checkout " + initialBranchPosition + GitUtil.mention(repo));
+                                    myIndicator.setText2("git checkout" + initialBranchPosition + GitUtil.mention(repo));
                                     res = myGit.checkout(repo, initialBranchPosition, null, true, false);
                                 }
                             }
