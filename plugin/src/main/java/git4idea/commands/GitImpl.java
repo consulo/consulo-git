@@ -16,10 +16,11 @@
 package git4idea.commands;
 
 import consulo.annotation.component.ServiceImpl;
-import consulo.git.localize.GitLocalize;
 import consulo.externalProcessAuthHelper.AuthenticationGate;
 import consulo.externalProcessAuthHelper.AuthenticationMode;
+import consulo.git.localize.GitLocalize;
 import consulo.logging.Logger;
+import consulo.process.ProcessOutputTypes;
 import consulo.project.Project;
 import consulo.project.ProjectManager;
 import consulo.util.collection.ContainerUtil;
@@ -33,7 +34,6 @@ import consulo.versionControlSystem.log.base.HashImpl;
 import consulo.versionControlSystem.util.VcsFileUtil;
 import consulo.versionControlSystem.util.VcsUtil;
 import consulo.virtualFileSystem.VirtualFile;
-import consulo.virtualFileSystem.util.VirtualFileUtil;
 import git4idea.GitBranch;
 import git4idea.GitReference;
 import git4idea.GitUtil;
@@ -56,7 +56,12 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -855,7 +860,7 @@ public class GitImpl implements Git {
       handler.addLineListener(new GitLineHandlerListener() {
         @Override
         public void onLineAvailable(String line, Key outputType) {
-          if (looksLikeError(line)) {
+          if (ProcessOutputTypes.STDERR == outputType || looksLikeError(line)) {
             tempCollector.addErrorOutput(line);
           }
           else if (collectOutput) {
