@@ -33,7 +33,15 @@ import git4idea.GitActivity;
 import git4idea.GitStandardLocalBranch;
 import git4idea.GitUtil;
 import git4idea.GitWorkingTree;
-import git4idea.commands.*;
+import git4idea.commands.Git;
+import git4idea.commands.GitBranchAlreadyCheckedOutInOtherWorktreeDetector;
+import git4idea.commands.GitBranchAlreadyCheckedOutInOtherWorktreeMatch;
+import git4idea.commands.GitCommandResult;
+import git4idea.commands.GitCompoundResult;
+import git4idea.commands.GitLocalChangesWouldBeOverwrittenDetector;
+import git4idea.commands.GitMessageWithFilesDetector;
+import git4idea.commands.GitSimpleEventDetector;
+import git4idea.commands.GitUntrackedFilesOverwrittenByOperationDetector;
 import git4idea.config.GitVcsSettings;
 import git4idea.repo.GitRepository;
 import git4idea.util.GitPreservingProcess;
@@ -192,7 +200,7 @@ class GitCheckoutOperation extends GitBranchOperation {
                     updateRecentBranch();
                 }
                 else {
-                    String mentionSuccess = getSuccessMessage() + GitUtil.mention(getSuccessfulRepositories(), 4);
+                    String mentionSuccess = getSuccessMessage() + GitUtil.mention(getSuccessfulRepositories(), 4).get();
                     String mentionSkipped = wereSkipped() ? "<br>Revision not found" + GitUtil.mention(getSkippedRepositories(), 4) : "";
 
                     myNotificationService.newInfo(VcsNotifier.NOTIFICATION_GROUP_ID)
